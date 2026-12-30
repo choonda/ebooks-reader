@@ -14,7 +14,7 @@
 
 | Milestone | Scope | Target Spec Docs | Status |
 | :--- | :--- | :--- | :--- |
-| **M0** | Project Foundation, Warm Editorial Theme, i18n, Supabase Schema & Auth | `sdd.md`, `database-schema.md`, `ui-ux-wireframes.md`, `ADR-0001` | Not Started |
+| **M0** | Project Foundation, Warm Editorial Theme, i18n, Supabase Schema & Auth | `sdd.md`, `database-schema.md`, `ui-ux-wireframes.md`, `ADR-0001` | Completed |
 | **M1** | Hybrid Book Ingestion (Upload, Gutendex, OPDS, Enrichment & Bookshelf) | `api-contract.md`, `openapi.yaml`, `srs.md` (`FR-ING-*`) | Not Started |
 | **M2** | Unified Reader (`foliate-js` + `PDF.js`), PDF Tinting, 3-Panel, Highlights & FTS | `sdd.md`, `ui-ux-wireframes.md`, `ADR-0002` | Not Started |
 | **M3** | On-Demand RAG Indexing, Citations, Spoiler-Free AI & Multi-Provider | `api-contract.md`, `ADR-0003`, `ADR-0004`, `ADR-0005` | Not Started |
@@ -26,19 +26,19 @@
 ## Milestone 0 (`M0`): Foundation, Warm Editorial Design System, i18n, Schema & Auth
 
 ### Backend & Database
-- [ ] **M0.1** Initialize Next.js 15 (App Router, TypeScript, Tailwind CSS v4, ESLint, Vitest) and shadcn/ui primitives in repository root.
-- [ ] **M0.2** Create `.env.example`, `.gitignore`, and typed env/readiness helper (`src/lib/env.ts`) + `GET /api/health`.
-- [ ] **M0.3** Write `supabase/migrations/0001_initial_schema.sql` containing all 9 tables, `user_id` FKs, universal RLS policies, private `books` Storage bucket policies, HNSW `vector(768)` indexes, GIN FTS indexes, and the 3 RPC functions (`match_book_chunks`, `match_library_knowledge`, `search_library_fts`).
-- [ ] **M0.4** Implement Supabase SSR helpers (`src/lib/supabase/{client,server,middleware}.ts`), `ALLOWED_EMAILS` guard (`src/lib/security/allowlist.ts`), `src/middleware.ts`, and `/auth/callback`.
-- [ ] **M0.5** Implement standard error envelope (`src/lib/api/errors.ts`), shared domain types (`src/types/domain.ts`), and `GET`/`PATCH /api/settings`.
+- [x] **M0.1** Initialize Next.js 15 (App Router, TypeScript, Tailwind CSS v4, ESLint, Vitest) and shadcn/ui primitives in repository root.
+- [x] **M0.2** Create `.env.example`, `.gitignore`, and typed env/readiness helper (`src/lib/env.ts`) + `GET /api/health`.
+- [x] **M0.3** Write `supabase/migrations/0001_initial_schema.sql` containing all 9 tables, `user_id` FKs, universal RLS policies, private `books` Storage bucket policies, HNSW `vector(768)` indexes, GIN FTS indexes, and the 3 RPC functions (`match_book_chunks`, `match_library_knowledge`, `search_library_fts`).
+- [x] **M0.4** Implement Supabase SSR helpers (`src/lib/supabase/{client,server,middleware}.ts`), `ALLOWED_EMAILS` guard (`src/lib/security/allowlist.ts`), `src/middleware.ts`, and `/auth/callback`.
+- [x] **M0.5** Implement standard error envelope (`src/lib/api/errors.ts`), shared domain types (`src/types/domain.ts`), and `GET`/`PATCH /api/settings`.
 
 ### Frontend & UI
-- [ ] **M0.6** Configure `next-intl` with `messages/zh.json` (default) and `messages/en.json` + live `LocaleToggle`.
-- [ ] **M0.7** Define Warm Editorial CSS tokens (`Light Paper`, `Sepia`, `Dark Studio`, 4 highlight swatches, `citation-pulse` keyframes) in `src/app/globals.css` and fonts in `src/app/layout.tsx`.
-- [ ] **M0.8** Build `/login`, `SetupBanner` (when Supabase/AI keys are missing locally), responsive dashboard layout (`AppSidebar` + `MobileBottomNav`), and `/library` empty state.
+- [x] **M0.6** Configure `next-intl` with `messages/zh.json` (default) and `messages/en.json` + live `LocaleToggle`.
+- [x] **M0.7** Define Warm Editorial CSS tokens (`Light Paper`, `Sepia`, `Dark Studio`, 4 highlight swatches, `citation-pulse` keyframes) in `src/app/globals.css` and fonts in `src/app/layout.tsx`.
+- [x] **M0.8** Build `/login`, `SetupBanner` (when Supabase/AI keys are missing locally), responsive dashboard layout (`AppSidebar` + `MobileBottomNav`), and `/library` empty state.
 
 ### Tests & Verification
-- [ ] **M0.9** Write unit tests for `allowlist.ts`, `errors.ts`, and `/api/health` (`TC-AUTH-02`).
+- [x] **M0.9** Write unit tests for `allowlist.ts`, `errors.ts`, and `/api/health` (`TC-AUTH-02`).
 
 **Definition of Done (`M0`):**
 - `npm run typecheck && npm run lint && npm test -- --run && npm run build` all pass with exit code `0`.
@@ -153,3 +153,4 @@
 | Date | Milestone | Event / Decision | Notes |
 | :--- | :--- | :--- | :--- |
 | `2026-12-30` | Pre-M0 | Completed `/grill-me` requirements interview & generated full AI-ready SDLC documentation suite (`docs/01-planning` through `docs/06-implementation`). | Project named `ebooks-reader` at `C:\Users\Tan Choon Da\Documents\self project\ebooks-reader`. |
+| `2026-12-31` | M0 | Completed M0.1–M0.9: Next.js 15 + Tailwind CSS v4 + shadcn/ui + `next-intl` (`zh` default / `en`) + Warm Editorial tokens (`Light Paper`/`Sepia`/`Dark Studio`) + `0001_initial_schema.sql` (9 tables, RLS, `books` Storage bucket, HNSW/GIN indexes, 3 RPCs) + Supabase SSR & `ALLOWED_EMAILS` guard + `/api/health` + `/api/settings` + `/login` + `SetupBanner` + responsive dashboard shell & `/library` empty state + 12 unit tests (`TC-AUTH-02`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 12/12, `next build`, and live `localhost:3000` unconfigured smoke check). |

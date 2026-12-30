@@ -1,0 +1,99 @@
+{
+  "brand": {
+    "name": "ebooks-reader",
+    "tagline": "温润纸感个人电子书知识库与 AI 伴读室"
+  },
+  "nav": {
+    "library": "我的书架",
+    "discover": "在线发现",
+    "notes": "划线与检索",
+    "chat": "全库 AI 问答",
+    "stats": "阅读统计",
+    "settings": "偏好设置",
+    "signIn": "登录",
+    "signOut": "退出登录"
+  },
+  "theme": {
+    "label": "阅读主题",
+    "light": "温润白纸",
+    "sepia": "护眼羊皮",
+    "dark": "深色书房"
+  },
+  "locale": {
+    "switchToEn": "EN",
+    "switchToZh": "中文",
+    "ariaLabel": "切换界面语言"
+  },
+  "setupBanner": {
+    "title": "本地环境尚未完成配置",
+    "subtitle": "当前处于本地只读预览模式。配置以下环境变量后即可启用登录、云端书架同步与 AI 伴读能力：",
+    "supabaseStatus": "Supabase（Auth / PostgreSQL / pgvector / Storage）",
+    "geminiStatus": "Google Gemini API（默认问答与 768 维向量索引）",
+    "allowlistStatus": "ALLOWED_EMAILS（V1 私有邮箱白名单）",
+    "configured": "已配置",
+    "missing": "待配置",
+    "stepCopy": "1. 复制 .env.example 为 .env.local 并填写密钥。",
+    "stepSql": "2. 在 Supabase SQL Editor 中执行 supabase/migrations/0001_initial_schema.sql。",
+    "stepRestart": "3. 重启开发服务器并访问 /api/health 检查就绪状态。",
+    "checkHealth": "查看 /api/health",
+    "dismiss": "收起提示"
+  },
+  "auth": {
+    "title": "进入私人书房",
+    "subtitle": "仅允许白名单邮箱登录，数据经 PostgreSQL RLS 严格隔离。",
+    "emailLabel": "电子邮箱",
+    "emailPlaceholder": "you@example.com",
+    "passwordLabel": "密码",
+    "passwordPlaceholder": "输入您的账户密码",
+    "modePassword": "密码登录",
+    "modeMagicLink": "邮箱魔法链接",
+    "submitPassword": "进入书房",
+    "submitMagicLink": "发送登录链接",
+    "submitting": "正在验证...",
+    "magicLinkSent": "登录链接已发送至您的邮箱，请在 10 分钟内查收并点击进入。",
+    "previewLibrary": "跳过登录，先预览书架界面",
+    "errorForbidden": "该邮箱不在白名单（ALLOWED_EMAILS）中，访问已被拒绝。",
+    "errorUnconfigured": "Supabase 尚未配置，请先在 .env.local 中填写环境变量。",
+    "errorAuthFailed": "认证失败，请检查邮箱、密码或重新请求魔法链接。",
+    "errorGeneric": "登录遇到问题，请稍后重试。",
+    "securityNote": "隐私保护 · RLS 全表隔离 · 零客户端密钥泄露"
+  },
+  "library": {
+    "title": "我的书架",
+    "subtitle": "静心阅读、随时批注，按需为心仪书籍构建 AI 向量知识索引。",
+    "searchPlaceholder": "搜索书名、作者或标签...",
+    "filterStatusAll": "全部状态",
+    "filterStatusWant": "想读",
+    "filterStatusReading": "在读",
+    "filterStatusFinished": "已读完",
+    "filterFormatAll": "全部格式",
+    "uploadButton": "上传书籍",
+    "discoverButton": "浏览免费书库",
+    "continueReading": "继续阅读",
+    "allBooks": "全部藏书",
+    "emptyTitle": "您的私人纸感书房还空着",
+    "emptyDescription": "支持上传无 DRM 的 .epub 与文本层 .pdf 电子书，或从 Project Gutenberg 与自定义 OPDS 书源一键导入。上传后默认保持未索引，零额外 AI 费用。",
+    "emptyHintUpload": "支持 EPUB / PDF（单本上限 100 MB）",
+    "emptyHintPdf": "内置 PDF 护眼纸感染色，夜间与羊皮主题自然融合",
+    "emptyHintAi": "按需手动开启 AI 索引，支持严格防剧透剧情回顾",
+    "badgeNotIndexed": "未索引",
+    "badgeIndexing": "索引中",
+    "badgeReady": "AI 已就绪",
+    "badgeFailed": "索引失败",
+    "milestoneNote": "M1 里程碑将启用拖拽上传、Gutendex / OPDS 导入与书架网格。"
+  },
+  "placeholders": {
+    "comingSoon": "即将上线",
+    "discoverTitle": "在线发现（Gutendex & OPDS）",
+    "discoverDesc": "将在 M1 里程碑上线：直接检索 Project Gutenberg 公版书库与自定义 OPDS Atom 书源，并通过 SSRF 安全校验一键导入书架。",
+    "notesTitle": "划线、批注与跨书检索",
+    "notesDesc": "将在 M2 里程碑上线：聚合四色高亮划线、标签管理与 PostgreSQL 中英双语全文检索，点击直达原文并触发温润琥珀脉冲闪烁。",
+    "chatTitle": "全库 AI 伴读室",
+    "chatDesc": "将在 M3 里程碑上线：跨已索引书籍与全部划线批注进行语义 RAG 问答，每条结论附带可点击的内联来源引用芯片。",
+    "statsTitle": "阅读统计与 365 天热力图",
+    "statsDesc": "将在 M4 里程碑上线：追踪今日、本周、本月与累计有效阅读时长，并通过 365 天热力图呈现您的长期阅读足迹。",
+    "settingsTitle": "偏好设置与多模型切换",
+    "settingsDesc": "语言与阅读主题已即时生效；AI 提供商（Gemini / OpenAI / DeepSeek / OpenRouter）与默认排版参数配置已就绪后端接口，完整设置面板将在 M3 里程碑开放。",
+    "backToLibrary": "返回我的书架"
+  }
+}

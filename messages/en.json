@@ -1,0 +1,99 @@
+{
+  "brand": {
+    "name": "ebooks-reader",
+    "tagline": "Warm Editorial Personal Ebook Knowledge Base & AI Co-Reading Studio"
+  },
+  "nav": {
+    "library": "Bookshelf",
+    "discover": "Discover",
+    "notes": "Notes & Search",
+    "chat": "Library AI Chat",
+    "stats": "Reading Stats",
+    "settings": "Settings",
+    "signIn": "Sign In",
+    "signOut": "Sign Out"
+  },
+  "theme": {
+    "label": "Reading Theme",
+    "light": "Light Paper",
+    "sepia": "Warm Sepia",
+    "dark": "Dark Studio"
+  },
+  "locale": {
+    "switchToEn": "EN",
+    "switchToZh": "中文",
+    "ariaLabel": "Switch interface language"
+  },
+  "setupBanner": {
+    "title": "Local Environment Setup Pending",
+    "subtitle": "Running in local preview mode. Configure the environment variables below to enable allowlisted login, cloud bookshelf sync, and AI co-reading:",
+    "supabaseStatus": "Supabase (Auth / PostgreSQL / pgvector / Storage)",
+    "geminiStatus": "Google Gemini API (Default chat & 768-dim vector embeddings)",
+    "allowlistStatus": "ALLOWED_EMAILS (V1 private email allowlist)",
+    "configured": "Configured",
+    "missing": "Missing",
+    "stepCopy": "1. Copy .env.example to .env.local and fill in your credentials.",
+    "stepSql": "2. Run supabase/migrations/0001_initial_schema.sql in Supabase SQL Editor.",
+    "stepRestart": "3. Restart the dev server and check /api/health to confirm readiness.",
+    "checkHealth": "Check /api/health",
+    "dismiss": "Dismiss"
+  },
+  "auth": {
+    "title": "Enter Your Reading Room",
+    "subtitle": "Allowlisted email access only. Every record is isolated via PostgreSQL Row-Level Security.",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "you@example.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter your account password",
+    "modePassword": "Password",
+    "modeMagicLink": "Magic Link",
+    "submitPassword": "Sign In",
+    "submitMagicLink": "Send Magic Link",
+    "submitting": "Verifying...",
+    "magicLinkSent": "A sign-in link has been sent to your inbox. Open it within 10 minutes to continue.",
+    "previewLibrary": "Preview bookshelf before configuring keys",
+    "errorForbidden": "This email is not on the ALLOWED_EMAILS allowlist. Access was denied.",
+    "errorUnconfigured": "Supabase is not configured yet. Please populate .env.local first.",
+    "errorAuthFailed": "Authentication failed. Please check your credentials or request a new link.",
+    "errorGeneric": "Unable to sign in right now. Please try again.",
+    "securityNote": "Private by Design · Universal RLS · Zero Client Secret Exposure"
+  },
+  "library": {
+    "title": "Bookshelf",
+    "subtitle": "Read in calm paper comfort, annotate freely, and build on-demand AI knowledge indexes only for books you choose.",
+    "searchPlaceholder": "Search titles, authors, or tags...",
+    "filterStatusAll": "All Status",
+    "filterStatusWant": "Want to Read",
+    "filterStatusReading": "Reading",
+    "filterStatusFinished": "Finished",
+    "filterFormatAll": "All Formats",
+    "uploadButton": "Upload Book",
+    "discoverButton": "Browse Free Catalogs",
+    "continueReading": "Continue Reading",
+    "allBooks": "All Books",
+    "emptyTitle": "Your warm editorial bookshelf is ready",
+    "emptyDescription": "Upload DRM-free .epub and text-layer .pdf ebooks, or import public-domain titles via Gutendex and custom OPDS catalogs. Uploads start unindexed with zero automatic AI token cost.",
+    "emptyHintUpload": "Supports EPUB & PDF (up to 100 MB per book)",
+    "emptyHintPdf": "Built-in PDF paper/sepia/dark tinting for eye-friendly reading",
+    "emptyHintAi": "On-demand manual AI indexing with database-enforced spoiler-free recaps",
+    "badgeNotIndexed": "Not Indexed",
+    "badgeIndexing": "Indexing",
+    "badgeReady": "AI Ready",
+    "badgeFailed": "Failed",
+    "milestoneNote": "Milestone 1 enables drag-and-drop uploads, Gutendex/OPDS discovery, and the interactive bookshelf grid."
+  },
+  "placeholders": {
+    "comingSoon": "Upcoming Milestone",
+    "discoverTitle": "Online Discovery (Gutendex & OPDS)",
+    "discoverDesc": "Arriving in Milestone 1: search Project Gutenberg public-domain catalogs and custom OPDS Atom feeds with SSRF-guarded one-click import.",
+    "notesTitle": "Highlights, Tags & Cross-Book Search",
+    "notesDesc": "Arriving in Milestone 2: browse 4-color highlights, manage tags, run bilingual PostgreSQL full-text search, and jump straight back with a warm amber pulse.",
+    "chatTitle": "Cross-Library AI Studio",
+    "chatDesc": "Arriving in Milestone 3: ask synthesis questions across all indexed books and highlights with clickable inline citation chips.",
+    "statsTitle": "Reading Analytics & 365-Day Heatmap",
+    "statsDesc": "Arriving in Milestone 4: track active reading minutes for today, this week, this month, and visualize a 365-day reading heatmap.",
+    "settingsTitle": "Preferences & Multi-Provider AI",
+    "settingsDesc": "Locale and reading theme switching are live now; the /api/settings backend is ready and the full multi-provider configuration panel arrives in Milestone 3.",
+    "backToLibrary": "Back to Bookshelf"
+  }
+}

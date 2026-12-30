@@ -1,0 +1,246 @@
+@import "tailwindcss";
+
+/* ============================================================================
+ * Warm Editorial Design System Tokens — ebooks-reader
+ * Themes: Light Paper (default), Warm Sepia, Dark Studio
+ * ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  --bg-canvas: #FBF9F5;
+  --bg-surface: #F4EFE6;
+  --bg-elevated: #FFFFFF;
+  --border-subtle: #E6DEC8;
+  --ink-primary: #24211D;
+  --ink-secondary: #6B635B;
+  --accent-primary: #B4532A;
+  --accent-primary-foreground: #FFFBF7;
+
+  /* 4 Highlight Swatches (Light / Sepia) */
+  --hl-amber-bg: rgba(245, 158, 11, 0.28);
+  --hl-amber-border: #D97706;
+  --hl-sage-bg: rgba(101, 163, 13, 0.22);
+  --hl-sage-border: #65A30D;
+  --hl-sky-bg: rgba(14, 165, 233, 0.22);
+  --hl-sky-border: #0284C7;
+  --hl-rose-bg: rgba(244, 63, 94, 0.20);
+  --hl-rose-border: #E11D48;
+
+  /* AI Index Badge Tokens */
+  --badge-none-bg: #EFECE6;
+  --badge-none-fg: #6B635B;
+  --badge-ready-bg: #ECFCCB;
+  --badge-ready-fg: #3F6212;
+  --badge-failed-bg: #FEE2E2;
+  --badge-failed-fg: #991B1B;
+  --badge-indexing-bg: #FEF3C7;
+  --badge-indexing-fg: #92400E;
+
+  /* shadcn/ui semantic bridge */
+  --background: var(--bg-canvas);
+  --foreground: var(--ink-primary);
+  --card: var(--bg-elevated);
+  --card-foreground: var(--ink-primary);
+  --popover: var(--bg-elevated);
+  --popover-foreground: var(--ink-primary);
+  --primary: var(--accent-primary);
+  --primary-foreground: var(--accent-primary-foreground);
+  --secondary: var(--bg-surface);
+  --secondary-foreground: var(--ink-primary);
+  --muted: var(--bg-surface);
+  --muted-foreground: var(--ink-secondary);
+  --accent: var(--bg-surface);
+  --accent-foreground: var(--ink-primary);
+  --destructive: #991B1B;
+  --destructive-foreground: #FFFBF7;
+  --border: var(--border-subtle);
+  --input: var(--border-subtle);
+  --ring: var(--accent-primary);
+  --radius: 0.75rem;
+}
+
+[data-theme="sepia"] {
+  --bg-canvas: #F3EAD8;
+  --bg-surface: #EAE0C8;
+  --bg-elevated: #F8F2E4;
+  --border-subtle: #D8C9A8;
+  --ink-primary: #3B3126;
+  --ink-secondary: #6E5D4B;
+  --accent-primary: #9E4722;
+  --accent-primary-foreground: #FDF8F0;
+
+  --hl-amber-bg: rgba(245, 158, 11, 0.28);
+  --hl-amber-border: #D97706;
+  --hl-sage-bg: rgba(101, 163, 13, 0.22);
+  --hl-sage-border: #65A30D;
+  --hl-sky-bg: rgba(14, 165, 233, 0.22);
+  --hl-sky-border: #0284C7;
+  --hl-rose-bg: rgba(244, 63, 94, 0.20);
+  --hl-rose-border: #E11D48;
+
+  --badge-none-bg: #E2D6BC;
+  --badge-none-fg: #5D4E3E;
+  --badge-ready-bg: #DCECC1;
+  --badge-ready-fg: #365314;
+  --badge-failed-bg: #F5D0C5;
+  --badge-failed-fg: #881337;
+  --badge-indexing-bg: #F5E1B5;
+  --badge-indexing-fg: #78350F;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #1B1A18;
+  --bg-surface: #24221F;
+  --bg-elevated: #2C2925;
+  --border-subtle: #34302B;
+  --ink-primary: #E7E2D8;
+  --ink-secondary: #A49B8E;
+  --accent-primary: #D98A4E;
+  --accent-primary-foreground: #1B1A18;
+
+  /* 4 Highlight Swatches (Dark Studio) */
+  --hl-amber-bg: rgba(245, 158, 11, 0.24);
+  --hl-amber-border: #D97706;
+  --hl-sage-bg: rgba(132, 204, 22, 0.22);
+  --hl-sage-border: #65A30D;
+  --hl-sky-bg: rgba(56, 189, 248, 0.22);
+  --hl-sky-border: #0284C7;
+  --hl-rose-bg: rgba(251, 113, 133, 0.22);
+  --hl-rose-border: #E11D48;
+
+  --badge-none-bg: #2E2B27;
+  --badge-none-fg: #A49B8E;
+  --badge-ready-bg: rgba(101, 163, 13, 0.2);
+  --badge-ready-fg: #BEF264;
+  --badge-failed-bg: rgba(220, 38, 38, 0.2);
+  --badge-failed-fg: #FCA5A5;
+  --badge-indexing-bg: rgba(217, 138, 78, 0.22);
+  --badge-indexing-fg: #FCD34D;
+
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFBF7;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-terracotta: var(--accent-primary);
+
+  --font-sans: var(--font-inter), var(--font-noto-sans-sc), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, var(--font-noto-serif-sc), "Songti SC", serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border-subtle);
+  }
+
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+/* ============================================================================
+ * Highlight Swatches & Jump-Back Citation Pulse Animation
+ * ============================================================================ */
+
+.highlight-amber {
+  background-color: var(--hl-amber-bg);
+  border-bottom: 2px solid var(--hl-amber-border);
+}
+
+.highlight-sage {
+  background-color: var(--hl-sage-bg);
+  border-bottom: 2px solid var(--hl-sage-border);
+}
+
+.highlight-sky {
+  background-color: var(--hl-sky-bg);
+  border-bottom: 2px solid var(--hl-sky-border);
+}
+
+.highlight-rose {
+  background-color: var(--hl-rose-bg);
+  border-bottom: 2px solid var(--hl-rose-border);
+}
+
+@keyframes citation-pulse {
+  0%,
+  100% {
+    background-color: var(--hl-amber-bg);
+    box-shadow: 0 0 0 0 rgba(217, 138, 78, 0);
+  }
+  50% {
+    background-color: rgba(217, 138, 78, 0.55);
+    box-shadow: 0 0 0 4px rgba(217, 138, 78, 0.25);
+  }
+}
+
+.citation-pulse {
+  animation: citation-pulse 1.25s ease-in-out 2;
+  border-radius: 3px;
+}
+
+/* ============================================================================
+ * PDF Paper Tinting CSS Rules (Section 3.4 of ui-ux-wireframes.md)
+ * ============================================================================ */
+
+.pdf-tint-light {
+  background-color: #FBF9F5;
+}
+
+.pdf-tint-light canvas {
+  mix-blend-mode: multiply;
+}
+
+.pdf-tint-sepia {
+  background-color: #F3EAD8;
+}
+
+.pdf-tint-sepia canvas {
+  mix-blend-mode: multiply;
+  filter: contrast(0.96);
+}
+
+.pdf-tint-dark {
+  background-color: #1B1A18;
+}
+
+.pdf-tint-dark canvas {
+  filter: invert(0.88) hue-rotate(180deg) contrast(0.95);
+}
