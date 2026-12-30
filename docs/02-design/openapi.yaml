@@ -1,0 +1,1419 @@
+openapi: 3.1.0
+info:
+  title: ebooks-reader API
+  version: 1.0.0
+  description: >-
+    REST and Server-Sent Events (SSE) API specification for ebooks-reader,
+    a cloud personal ebook knowledge base and spoiler-free AI co-reading web application.
+servers:
+  - url: /api
+    description: Same-origin Next.js App Router API
+security:
+  - supabaseCookieAuth: []
+tags:
+  - name: System
+  - name: Books
+  - name: Discover
+  - name: Highlights
+  - name: Tags
+  - name: Search
+  - name: AI
+  - name: Analytics
+  - name: Settings
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Health and configuration readiness check
+      security: []
+      responses:
+        '200':
+          description: Service status and provider configuration flags
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, configured]
+                properties:
+                  ok:
+                    type: boolean
+                  configured:
+                    type: object
+                    required: [supabase, gemini, providers]
+                    properties:
+                      supabase:
+                        type: boolean
+                      gemini:
+                        type: boolean
+                      providers:
+                        type: array
+                        items:
+                          type: string
+                          enum: [gemini, openai, deepseek, openrouter]
+
+  /books:
+    get:
+      tags: [Books]
+      summary: List user books
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [want, reading, finished]
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [epub, pdf]
+        - name: indexStatus
+          in: query
+          schema:
+            type: string
+            enum: [none, indexing, ready, failed]
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [last_read_at, created_at, title]
+      responses:
+        '200':
+          description: List of books
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [books]
+                properties:
+                  books:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Book'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags: [Books]
+      summary: Create book record after signed upload completes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, title, format, storagePath, fileSizeBytes]
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                  minLength: 1
+                author:
+                  type: string
+                description:
+                  type: string
+                  nullable: true
+                coverPath:
+                  type: string
+                  nullable: true
+                format:
+                  type: string
+                  enum: [epub, pdf]
+                sourceType:
+                  type: string
+                  enum: [upload, gutendex, opds]
+                  default: upload
+                storagePath:
+                  type: string
+                fileSizeBytes:
+                  type: integer
+                  minimum: 1
+                  maximum: 104857600
+                metadata:
+                  type: object
+                  additionalProperties: true
+      responses:
+        '201':
+          description: Book created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /books/upload-url:
+    post:
+      tags: [Books]
+      summary: Create signed Supabase Storage upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [format, fileSizeBytes]
+              properties:
+                format:
+                  type: string
+                  enum: [epub, pdf]
+                fileSizeBytes:
+                  type: integer
+                  minimum: 1
+                  maximum: 104857600
+                hasCover:
+                  type: boolean
+                  default: false
+                coverContentType:
+                  type: string
+                  enum: [image/jpeg, image/png, image/webp]
+      responses:
+        '200':
+          description: Signed upload URLs and pre-allocated bookId
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [bookId, storagePath, uploadUrl]
+                properties:
+                  bookId:
+                    type: string
+                    format: uuid
+                  storagePath:
+                    type: string
+                  uploadUrl:
+                    type: string
+                    format: uri
+                  coverPath:
+                    type: string
+                    nullable: true
+                  coverUploadUrl:
+                    type: string
+                    format: uri
+                    nullable: true
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /books/{bookId}:
+    parameters:
+      - $ref: '#/components/parameters/BookId'
+    get:
+      tags: [Books]
+      summary: Get book details
+      responses:
+        '200':
+          description: Book detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Books]
+      summary: Update book metadata, reading status, or reading progress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                author:
+                  type: string
+                description:
+                  type: string
+                  nullable: true
+                coverPath:
+                  type: string
+                  nullable: true
+                status:
+                  type: string
+                  enum: [want, reading, finished]
+                progressPct:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                lastLocator:
+                  $ref: '#/components/schemas/Locator'
+                metadata:
+                  type: object
+                  additionalProperties: true
+      responses:
+        '200':
+          description: Updated book
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Books]
+      summary: Delete book, storage files, chunks, and highlights
+      responses:
+        '204':
+          description: Book deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /books/{bookId}/download-url:
+    parameters:
+      - $ref: '#/components/parameters/BookId'
+    get:
+      tags: [Books]
+      summary: Issue short-lived signed download URL for reader engine
+      responses:
+        '200':
+          description: Signed download URL
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [downloadUrl, expiresInSeconds]
+                properties:
+                  downloadUrl:
+                    type: string
+                    format: uri
+                  expiresInSeconds:
+                    type: integer
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /books/{bookId}/enrich:
+    parameters:
+      - $ref: '#/components/parameters/BookId'
+    post:
+      tags: [Books]
+      summary: Fetch metadata and cover candidates from Google Books / Open Library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: string
+                isbn:
+                  type: string
+      responses:
+        '200':
+          description: Ranked metadata candidates
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [candidates]
+                properties:
+                  candidates:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MetadataCandidate'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+
+  /books/{bookId}/index:
+    parameters:
+      - $ref: '#/components/parameters/BookId'
+    post:
+      tags: [Books]
+      summary: Upsert a rate-limited batch of client-extracted chunks and embed into pgvector
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [chunks, totalChunks, isFinalBatch]
+              properties:
+                totalChunks:
+                  type: integer
+                  minimum: 1
+                isFinalBatch:
+                  type: boolean
+                chunks:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items:
+                    type: object
+                    required: [chunkIndex, chapterTitle, content, progressPct, locator]
+                    properties:
+                      chunkIndex:
+                        type: integer
+                        minimum: 0
+                      chapterTitle:
+                        type: string
+                      content:
+                        type: string
+                        minLength: 1
+                        maxLength: 4000
+                      progressPct:
+                        type: number
+                        minimum: 0
+                        maximum: 1
+                      locator:
+                        $ref: '#/components/schemas/Locator'
+      responses:
+        '200':
+          description: Batch indexed
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [indexStatus, indexProgress, indexedChunks]
+                properties:
+                  indexStatus:
+                    type: string
+                    enum: [indexing, ready]
+                  indexProgress:
+                    type: integer
+                    minimum: 0
+                    maximum: 100
+                  indexedChunks:
+                    type: integer
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+    delete:
+      tags: [Books]
+      summary: Reset book AI index and delete chunks
+      responses:
+        '204':
+          description: Index reset
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /discover/gutendex:
+    get:
+      tags: [Discover]
+      summary: Search public-domain ebooks via Gutendex proxy
+      parameters:
+        - name: q
+          in: query
+          schema:
+            type: string
+        - name: languages
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Normalized Gutendex search results
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [count, items]
+                properties:
+                  count:
+                    type: integer
+                  nextPage:
+                    type: integer
+                    nullable: true
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DiscoverItem'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+
+  /discover/opds:
+    get:
+      tags: [Discover]
+      summary: Fetch and parse an external OPDS Atom/XML feed (SSRF guarded)
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uri
+      responses:
+        '200':
+          description: Parsed OPDS feed links and entries
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [feedTitle, navigationLinks, items]
+                properties:
+                  feedTitle:
+                    type: string
+                  navigationLinks:
+                    type: array
+                    items:
+                      type: object
+                      required: [title, href]
+                      properties:
+                        title:
+                          type: string
+                        href:
+                          type: string
+                          format: uri
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DiscoverItem'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+
+  /discover/import:
+    post:
+      tags: [Discover]
+      summary: Server-side import of remote EPUB/PDF into user library (SSRF guarded)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sourceType, title, downloadUrl, format]
+              properties:
+                sourceType:
+                  type: string
+                  enum: [gutendex, opds]
+                sourceExternalId:
+                  type: string
+                  nullable: true
+                title:
+                  type: string
+                author:
+                  type: string
+                description:
+                  type: string
+                  nullable: true
+                coverUrl:
+                  type: string
+                  format: uri
+                  nullable: true
+                downloadUrl:
+                  type: string
+                  format: uri
+                format:
+                  type: string
+                  enum: [epub, pdf]
+      responses:
+        '201':
+          description: Imported book
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '502':
+          $ref: '#/components/responses/UpstreamError'
+
+  /highlights:
+    get:
+      tags: [Highlights]
+      summary: List highlights with optional filters
+      parameters:
+        - name: bookId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: tagId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: color
+          in: query
+          schema:
+            type: string
+            enum: [amber, sage, sky, rose]
+      responses:
+        '200':
+          description: Highlights list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [highlights]
+                properties:
+                  highlights:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Highlight'
+    post:
+      tags: [Highlights]
+      summary: Create highlight with optional note, tags, and embedding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookId, color, quoteText, locator]
+              properties:
+                bookId:
+                  type: string
+                  format: uuid
+                color:
+                  type: string
+                  enum: [amber, sage, sky, rose]
+                quoteText:
+                  type: string
+                  minLength: 1
+                noteText:
+                  type: string
+                  default: ''
+                chapterTitle:
+                  type: string
+                  default: ''
+                locator:
+                  $ref: '#/components/schemas/Locator'
+                progressPct:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                  default: 0
+                tagIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        '201':
+          description: Highlight created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Highlight'
+
+  /highlights/{highlightId}:
+    parameters:
+      - name: highlightId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    patch:
+      tags: [Highlights]
+      summary: Update highlight color, note, or tags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                color:
+                  type: string
+                  enum: [amber, sage, sky, rose]
+                noteText:
+                  type: string
+                tagIds:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+      responses:
+        '200':
+          description: Updated highlight
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Highlight'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Highlights]
+      summary: Delete highlight
+      responses:
+        '204':
+          description: Deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tags:
+    get:
+      tags: [Tags]
+      summary: List user tags with highlight counts
+      responses:
+        '200':
+          description: Tags list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tags]
+                properties:
+                  tags:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Tag'
+    post:
+      tags: [Tags]
+      summary: Create tag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 50
+                color:
+                  type: string
+                  default: stone
+      responses:
+        '201':
+          description: Tag created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+
+  /tags/{tagId}:
+    parameters:
+      - name: tagId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      tags: [Tags]
+      summary: Delete tag
+      responses:
+        '204':
+          description: Deleted
+
+  /search:
+    get:
+      tags: [Search]
+      summary: Cross-book full-text search across indexed chunks and highlights
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+        - name: bookId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 30
+      responses:
+        '200':
+          description: Ranked search hits with jump locators
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results]
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SearchResult'
+
+  /ai/chat:
+    post:
+      tags: [AI]
+      summary: Streaming single-book or cross-library RAG chat (SSE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [scope, message]
+              properties:
+                scope:
+                  type: string
+                  enum: [book, library]
+                bookId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                conversationId:
+                  type: string
+                  format: uuid
+                  nullable: true
+                message:
+                  type: string
+                  minLength: 1
+                spoilerFree:
+                  type: boolean
+                  default: false
+                currentProgressPct:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                  nullable: true
+      responses:
+        '200':
+          description: SSE stream emitting citations, delta, and done events
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /ai/explain:
+    post:
+      tags: [AI]
+      summary: Streaming spoiler-free selection explain, translate, or context lookup (SSE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookId, selectedText, mode, currentProgressPct]
+              properties:
+                bookId:
+                  type: string
+                  format: uuid
+                selectedText:
+                  type: string
+                  minLength: 1
+                  maxLength: 4000
+                mode:
+                  type: string
+                  enum: [explain, translate, context]
+                targetLanguage:
+                  type: string
+                  default: zh
+                currentProgressPct:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+      responses:
+        '200':
+          description: SSE stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /ai/summarize:
+    post:
+      tags: [AI]
+      summary: Streaming structured chapter summary (SSE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookId, chapterTitle, chapterText]
+              properties:
+                bookId:
+                  type: string
+                  format: uuid
+                chapterTitle:
+                  type: string
+                chapterText:
+                  type: string
+                  minLength: 1
+                  maxLength: 40000
+      responses:
+        '200':
+          description: SSE stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /ai/catch-up:
+    post:
+      tags: [AI]
+      summary: Streaming spoiler-free Catch Me Up recap strictly up to currentProgressPct (SSE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookId, currentProgressPct]
+              properties:
+                bookId:
+                  type: string
+                  format: uuid
+                currentProgressPct:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+      responses:
+        '200':
+          description: SSE stream with grounded citations strictly <= currentProgressPct
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /ai/conversations:
+    get:
+      tags: [AI]
+      summary: List AI conversations
+      parameters:
+        - name: scope
+          in: query
+          schema:
+            type: string
+            enum: [book, library]
+        - name: bookId
+          in: query
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Conversations list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [conversations]
+                properties:
+                  conversations:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Conversation'
+
+  /ai/conversations/{conversationId}:
+    parameters:
+      - name: conversationId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      tags: [AI]
+      summary: Fetch conversation and ordered messages with citations
+      responses:
+        '200':
+          description: Conversation detail
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [conversation, messages]
+                properties:
+                  conversation:
+                    $ref: '#/components/schemas/Conversation'
+                  messages:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AiMessage'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [AI]
+      summary: Delete conversation
+      responses:
+        '204':
+          description: Deleted
+
+  /reading-sessions/heartbeat:
+    post:
+      tags: [Analytics]
+      summary: Increment active reading seconds for a book and date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bookId, sessionDate, deltaSeconds]
+              properties:
+                bookId:
+                  type: string
+                  format: uuid
+                sessionDate:
+                  type: string
+                  pattern: '^\d{4}-\d{2}-\d{2}$'
+                deltaSeconds:
+                  type: integer
+                  minimum: 1
+                  maximum: 120
+      responses:
+        '200':
+          description: Updated daily seconds
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [durationSeconds]
+                properties:
+                  durationSeconds:
+                    type: integer
+
+  /stats:
+    get:
+      tags: [Analytics]
+      summary: Fetch reading metrics and 365-day reading heatmap
+      responses:
+        '200':
+          description: Reading analytics payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadingStats'
+
+  /settings:
+    get:
+      tags: [Settings]
+      summary: Fetch user settings and available server AI providers
+      responses:
+        '200':
+          description: User settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSettingsResponse'
+    patch:
+      tags: [Settings]
+      summary: Update locale, typography/theme prefs, or AI provider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                locale:
+                  type: string
+                  enum: [zh, en]
+                themePrefs:
+                  $ref: '#/components/schemas/ThemePrefs'
+                aiProvider:
+                  type: string
+                  enum: [gemini, openai, deepseek, openrouter]
+                aiModel:
+                  type: string
+                customBaseUrl:
+                  type: string
+                  nullable: true
+      responses:
+        '200':
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSettingsResponse'
+
+components:
+  securitySchemes:
+    supabaseCookieAuth:
+      type: apiKey
+      in: cookie
+      name: sb-access-token
+  parameters:
+    BookId:
+      name: bookId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ValidationError:
+      description: Validation or domain input error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    Unauthorized:
+      description: Missing or invalid auth session
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    RateLimited:
+      description: Upstream rate limit exceeded
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+    UpstreamError:
+      description: Upstream API failure
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorEnvelope'
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+    Locator:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [epub, pdf]
+        cfi:
+          type: string
+          nullable: true
+        page:
+          type: integer
+          minimum: 1
+          nullable: true
+        chapterTitle:
+          type: string
+          nullable: true
+        quote:
+          type: string
+          nullable: true
+    Book:
+      type: object
+      required: [id, title, author, format, sourceType, status, progressPct, indexStatus, indexProgress]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        author:
+          type: string
+        description:
+          type: string
+          nullable: true
+        coverPath:
+          type: string
+          nullable: true
+        format:
+          type: string
+          enum: [epub, pdf]
+        sourceType:
+          type: string
+          enum: [upload, gutendex, opds]
+        storagePath:
+          type: string
+        fileSizeBytes:
+          type: integer
+        status:
+          type: string
+          enum: [want, reading, finished]
+        progressPct:
+          type: number
+        lastLocator:
+          $ref: '#/components/schemas/Locator'
+        indexStatus:
+          type: string
+          enum: [none, indexing, ready, failed]
+        indexProgress:
+          type: integer
+        totalChunks:
+          type: integer
+        lastReadAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    DiscoverItem:
+      type: object
+      required: [sourceType, title, author, format, downloadUrl]
+      properties:
+        sourceType:
+          type: string
+          enum: [gutendex, opds]
+        sourceExternalId:
+          type: string
+          nullable: true
+        title:
+          type: string
+        author:
+          type: string
+        description:
+          type: string
+          nullable: true
+        coverUrl:
+          type: string
+          format: uri
+          nullable: true
+        language:
+          type: string
+          nullable: true
+        format:
+          type: string
+          enum: [epub, pdf]
+        downloadUrl:
+          type: string
+          format: uri
+    MetadataCandidate:
+      type: object
+      required: [provider, title, author]
+      properties:
+        provider:
+          type: string
+          enum: [google_books, open_library]
+        title:
+          type: string
+        author:
+          type: string
+        description:
+          type: string
+          nullable: true
+        coverUrl:
+          type: string
+          format: uri
+          nullable: true
+        isbn:
+          type: string
+          nullable: true
+    Highlight:
+      type: object
+      required: [id, bookId, color, quoteText, noteText, locator, progressPct, tags, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        bookId:
+          type: string
+          format: uuid
+        bookTitle:
+          type: string
+        color:
+          type: string
+          enum: [amber, sage, sky, rose]
+        quoteText:
+          type: string
+        noteText:
+          type: string
+        chapterTitle:
+          type: string
+        locator:
+          $ref: '#/components/schemas/Locator'
+        progressPct:
+          type: number
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+        createdAt:
+          type: string
+          format: date-time
+    Tag:
+      type: object
+      required: [id, name, color]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        color:
+          type: string
+        highlightCount:
+          type: integer
+    SearchResult:
+      type: object
+      required: [id, sourceType, bookId, bookTitle, snippet, locator]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sourceType:
+          type: string
+          enum: [chunk, highlight]
+        bookId:
+          type: string
+          format: uuid
+        bookTitle:
+          type: string
+        chapterTitle:
+          type: string
+        snippet:
+          type: string
+        locator:
+          $ref: '#/components/schemas/Locator'
+    CitationItem:
+      type: object
+      required: [id, sourceType, bookId, bookTitle, chapterTitle, snippet, locator]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sourceType:
+          type: string
+          enum: [chunk, highlight]
+        bookId:
+          type: string
+          format: uuid
+        bookTitle:
+          type: string
+        chapterTitle:
+          type: string
+        snippet:
+          type: string
+        locator:
+          $ref: '#/components/schemas/Locator'
+    Conversation:
+      type: object
+      required: [id, scope, title, updatedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        scope:
+          type: string
+          enum: [book, library]
+        bookId:
+          type: string
+          format: uuid
+          nullable: true
+        title:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    AiMessage:
+      type: object
+      required: [id, role, content, citations, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+        citations:
+          type: array
+          items:
+            $ref: '#/components/schemas/CitationItem'
+        createdAt:
+          type: string
+          format: date-time
+    ThemePrefs:
+      type: object
+      properties:
+        theme:
+          type: string
+          enum: [light, sepia, dark]
+        fontFamily:
+          type: string
+          enum: [serif, sans]
+        fontSize:
+          type: integer
+          minimum: 12
+          maximum: 32
+        lineHeight:
+          type: number
+          minimum: 1.2
+          maximum: 2.4
+        pdfTintEnabled:
+          type: boolean
+        layoutMode:
+          type: string
+          enum: [pure, two-panel, three-panel]
+    ReadingStats:
+      type: object
+      required: [todaySeconds, weekSeconds, monthSeconds, totalSeconds, statusCounts, highlightCount, heatmap]
+      properties:
+        todaySeconds:
+          type: integer
+        weekSeconds:
+          type: integer
+        monthSeconds:
+          type: integer
+        totalSeconds:
+          type: integer
+        statusCounts:
+          type: object
+          required: [want, reading, finished]
+          properties:
+            want:
+              type: integer
+            reading:
+              type: integer
+            finished:
+              type: integer
+        highlightCount:
+          type: integer
+        heatmap:
+          type: array
+          items:
+            type: object
+            required: [date, seconds]
+            properties:
+              date:
+                type: string
+              seconds:
+                type: integer
+    UserSettingsResponse:
+      type: object
+      required: [locale, themePrefs, aiProvider, aiModel, availableProviders]
+      properties:
+        locale:
+          type: string
+          enum: [zh, en]
+        themePrefs:
+          $ref: '#/components/schemas/ThemePrefs'
+        aiProvider:
+          type: string
+          enum: [gemini, openai, deepseek, openrouter]
+        aiModel:
+          type: string
+        customBaseUrl:
+          type: string
+          nullable: true
+        availableProviders:
+          type: array
+          items:
+            type: string
+            enum: [gemini, openai, deepseek, openrouter]
