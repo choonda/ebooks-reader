@@ -15,7 +15,7 @@
 | Milestone | Scope | Target Spec Docs | Status |
 | :--- | :--- | :--- | :--- |
 | **M0** | Project Foundation, Warm Editorial Theme, i18n, Supabase Schema & Auth | `sdd.md`, `database-schema.md`, `ui-ux-wireframes.md`, `ADR-0001` | Completed |
-| **M1** | Hybrid Book Ingestion (Upload, Gutendex, OPDS, Enrichment & Bookshelf) | `api-contract.md`, `openapi.yaml`, `srs.md` (`FR-ING-*`) | Not Started |
+| **M1** | Hybrid Book Ingestion (Upload, Gutendex, OPDS, Enrichment & Bookshelf) | `api-contract.md`, `openapi.yaml`, `srs.md` (`FR-ING-*`) | Completed |
 | **M2** | Unified Reader (`foliate-js` + `PDF.js`), PDF Tinting, 3-Panel, Highlights & FTS | `sdd.md`, `ui-ux-wireframes.md`, `ADR-0002` | Not Started |
 | **M3** | On-Demand RAG Indexing, Citations, Spoiler-Free AI & Multi-Provider | `api-contract.md`, `ADR-0003`, `ADR-0004`, `ADR-0005` | Not Started |
 | **M4** | Reading Analytics Dashboard, 365-Day Heatmap & Responsive Polish | `ui-ux-wireframes.md`, `srs.md` (`FR-STAT-*`) | Not Started |
@@ -50,18 +50,18 @@
 ## Milestone 1 (`M1`): Hybrid Book Ingestion, Discovery & Bookshelf
 
 ### Backend & API
-- [ ] **M1.1** Implement SSRF URL/DNS validator (`src/lib/security/ssrf.ts`) with unit tests covering loopback, RFC1918, link-local, and non-HTTP schemes (`TC-SEC-01`).
-- [ ] **M1.2** Implement `POST /api/books/upload-url`, `GET`/`POST /api/books`, `GET`/`PATCH`/`DELETE /api/books/[bookId]`, and `GET /api/books/[bookId]/download-url`.
-- [ ] **M1.3** Implement Gutendex proxy (`GET /api/discover/gutendex`), OPDS Atom/XML proxy (`GET /api/discover/opds`), and SSRF-guarded server-side importer (`POST /api/discover/import`).
-- [ ] **M1.4** Implement Google Books + Open Library metadata enrichment (`POST /api/books/[bookId]/enrich`).
+- [x] **M1.1** Implement SSRF URL/DNS validator (`src/lib/security/ssrf.ts`) with unit tests covering loopback, RFC1918, link-local, and non-HTTP schemes (`TC-SEC-01`).
+- [x] **M1.2** Implement `POST /api/books/upload-url`, `GET`/`POST /api/books`, `GET`/`PATCH`/`DELETE /api/books/[bookId]`, and `GET /api/books/[bookId]/download-url`.
+- [x] **M1.3** Implement Gutendex proxy (`GET /api/discover/gutendex`), OPDS Atom/XML proxy (`GET /api/discover/opds`), and SSRF-guarded server-side importer (`POST /api/discover/import`).
+- [x] **M1.4** Implement Google Books + Open Library metadata enrichment (`POST /api/books/[bookId]/enrich`).
 
 ### Frontend & UI
-- [ ] **M1.5** Build `UploadDropzone` with client-side format/size validation, cover/title/author extraction, and direct signed-URL upload to Supabase Storage (`index_status = 'none'`).
-- [ ] **M1.6** Build `/library` bookshelf grid (`BookCard`, status/format/index filters, search bar, `MetadataEnrichModal`, delete confirmation).
-- [ ] **M1.7** Build `/discover` page (`GutendexBrowser` + `OpdsBrowser` with nested feed navigation and one-click import).
+- [x] **M1.5** Build `UploadDropzone` with client-side format/size validation, cover/title/author extraction, and direct signed-URL upload to Supabase Storage (`index_status = 'none'`).
+- [x] **M1.6** Build `/library` bookshelf grid (`BookCard`, status/format/index filters, search bar, `MetadataEnrichModal`, delete confirmation).
+- [x] **M1.7** Build `/discover` page (`GutendexBrowser` + `OpdsBrowser` with nested feed navigation and one-click import).
 
 ### Tests & Verification
-- [ ] **M1.8** Write unit & mocked API tests for `opds.ts`, `gutendex.ts`, `metadata.ts`, upload validation, and SSRF guard (`TC-ING-01`..`TC-ING-05`, `TC-SEC-01`).
+- [x] **M1.8** Write unit & mocked API tests for `opds.ts`, `gutendex.ts`, `metadata.ts`, upload validation, and SSRF guard (`TC-ING-01`..`TC-ING-05`, `TC-SEC-01`).
 
 **Definition of Done (`M1`):**
 - `npm run typecheck && npm run lint && npm test -- --run && npm run build` pass cleanly.
@@ -154,3 +154,4 @@
 | :--- | :--- | :--- | :--- |
 | `2026-12-30` | Pre-M0 | Completed `/grill-me` requirements interview & generated full AI-ready SDLC documentation suite (`docs/01-planning` through `docs/06-implementation`). | Project named `ebooks-reader` at `C:\Users\Tan Choon Da\Documents\self project\ebooks-reader`. |
 | `2026-12-31` | M0 | Completed M0.1–M0.9: Next.js 15 + Tailwind CSS v4 + shadcn/ui + `next-intl` (`zh` default / `en`) + Warm Editorial tokens (`Light Paper`/`Sepia`/`Dark Studio`) + `0001_initial_schema.sql` (9 tables, RLS, `books` Storage bucket, HNSW/GIN indexes, 3 RPCs) + Supabase SSR & `ALLOWED_EMAILS` guard + `/api/health` + `/api/settings` + `/login` + `SetupBanner` + responsive dashboard shell & `/library` empty state + 12 unit tests (`TC-AUTH-02`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 12/12, `next build`, and live `localhost:3000` unconfigured smoke check). |
+| `2026-12-31` | M1 | Completed M1.1–M1.8: SSRF URL/DNS/redirect validator (`ssrf.ts`), full Books CRUD + signed upload/download URLs + Google Books/Open Library enrichment, Gutendex & OPDS Atom/XML proxies + SSRF-guarded server importer, client-side EPUB metadata/cover extraction (`JSZip`) + `UploadDropzone`, `/library` bookshelf grid (`BookCard`, filters, `MetadataEnrichModal`, delete dialog), `/discover` (`GutendexBrowser` + `OpdsBrowser`), and 13 new unit/API tests (`TC-SEC-01`, `TC-ING-01`..`TC-ING-05`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 25/25, `next build`, and live `localhost:3000` smoke check). |

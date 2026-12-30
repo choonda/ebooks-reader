@@ -46,3 +46,55 @@ export const updateSettingsSchema = z
   .strict();
 
 export type UpdateSettingsInput = z.infer<typeof updateSettingsSchema>;
+
+export const bookFormatSchema = z.enum(['epub', 'pdf']);
+
+export const bookSourceTypeSchema = z.enum(['upload', 'gutendex', 'opds']);
+
+export const bookStatusSchema = z.enum(['want', 'reading', 'finished']);
+
+export const indexStatusSchema = z.enum(['none', 'indexing', 'ready', 'failed']);
+
+export const createBookSchema = z.object({
+  id: z.string().uuid('Book id must be a valid UUID.'),
+  title: z.string().trim().min(1, 'Book title is required.').max(300),
+  author: z.string().trim().max(300).optional().default('Unknown'),
+  description: z.string().trim().max(5000).nullable().optional(),
+  coverPath: z.string().trim().max(1000).nullable().optional(),
+  format: bookFormatSchema,
+  sourceType: bookSourceTypeSchema.optional().default('upload'),
+  sourceExternalId: z.string().trim().max(300).nullable().optional(),
+  storagePath: z.string().trim().min(1, 'storagePath is required.').max(1000),
+  fileSizeBytes: z.number().int().min(1).max(104_857_600),
+  metadata: z.record(z.unknown()).optional().default({}),
+});
+
+export const updateBookSchema = z
+  .object({
+    title: z.string().trim().min(1).max(300).optional(),
+    author: z.string().trim().min(1).max(300).optional(),
+    description: z.string().trim().max(5000).nullable().optional(),
+    coverPath: z.string().trim().max(1000).nullable().optional(),
+    status: bookStatusSchema.optional(),
+    progressPct: z.number().min(0).max(1).optional(),
+    lastLocator: locatorSchema.nullable().optional(),
+    metadata: z.record(z.unknown()).optional(),
+  })
+  .strict();
+
+export const enrichBookSchema = z.object({
+  query: z.string().trim().max(300).optional(),
+  isbn: z.string().trim().max(40).optional(),
+});
+
+export const discoverImportSchema = z.object({
+  sourceType: z.enum(['gutendex', 'opds']),
+  sourceExternalId: z.string().trim().max(300).nullable().optional(),
+  title: z.string().trim().min(1, 'Title is required.').max(300),
+  author: z.string().trim().max(300).optional().default('Unknown'),
+  description: z.string().trim().max(5000).nullable().optional(),
+  coverUrl: z.string().trim().url().nullable().optional(),
+  downloadUrl: z.string().trim().url('downloadUrl must be a valid URL.'),
+  format: bookFormatSchema,
+});
+

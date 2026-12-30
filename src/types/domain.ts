@@ -66,6 +66,7 @@ export interface Book {
   author: string;
   description: string | null;
   coverPath: string | null;
+  coverUrl?: string | null;
   format: BookFormat;
   sourceType: BookSourceType;
   sourceExternalId?: string | null;
