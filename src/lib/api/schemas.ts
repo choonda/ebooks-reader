@@ -122,4 +122,52 @@ export const createTagSchema = z.object({
   color: z.string().trim().min(1).max(30).optional().default('stone'),
 });
 
+export const indexChunkInputSchema = z.object({
+  chunkIndex: z.number().int().min(0),
+  chapterTitle: z.string().max(300).default(''),
+  content: z.string().trim().min(1).max(4000),
+  progressPct: z.number().min(0).max(1),
+  locator: locatorSchema,
+});
+
+export const indexBookBatchSchema = z.object({
+  totalChunks: z.number().int().min(1),
+  isFinalBatch: z.boolean(),
+  chunks: z.array(indexChunkInputSchema).min(1).max(20),
+});
+
+export const aiChatSchema = z
+  .object({
+    scope: z.enum(['book', 'library']),
+    bookId: z.string().uuid().nullable().optional(),
+    conversationId: z.string().uuid().nullable().optional(),
+    message: z.string().trim().min(1, 'Message is required.').max(4000),
+    spoilerFree: z.boolean().optional().default(false),
+    currentProgressPct: z.number().min(0).max(1).nullable().optional(),
+  })
+  .refine((data) => data.scope !== 'book' || Boolean(data.bookId), {
+    message: 'bookId is required when scope is "book".',
+    path: ['bookId'],
+  });
+
+export const aiExplainSchema = z.object({
+  bookId: z.string().uuid(),
+  selectedText: z.string().trim().min(1).max(4000),
+  mode: z.enum(['explain', 'translate', 'context']),
+  targetLanguage: z.string().trim().min(2).max(10).optional().default('zh'),
+  currentProgressPct: z.number().min(0).max(1),
+});
+
+export const aiSummarizeSchema = z.object({
+  bookId: z.string().uuid(),
+  chapterTitle: z.string().trim().max(300).optional().default(''),
+  chapterText: z.string().trim().min(1).max(40000),
+});
+
+export const aiCatchUpSchema = z.object({
+  bookId: z.string().uuid(),
+  currentProgressPct: z.number().min(0).max(1),
+});
+
+
 

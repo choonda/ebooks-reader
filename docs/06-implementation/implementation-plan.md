@@ -17,7 +17,7 @@
 | **M0** | Project Foundation, Warm Editorial Theme, i18n, Supabase Schema & Auth | `sdd.md`, `database-schema.md`, `ui-ux-wireframes.md`, `ADR-0001` | Completed |
 | **M1** | Hybrid Book Ingestion (Upload, Gutendex, OPDS, Enrichment & Bookshelf) | `api-contract.md`, `openapi.yaml`, `srs.md` (`FR-ING-*`) | Completed |
 | **M2** | Unified Reader (`foliate-js` + `PDF.js`), PDF Tinting, 3-Panel, Highlights & FTS | `sdd.md`, `ui-ux-wireframes.md`, `ADR-0002` | Completed |
-| **M3** | On-Demand RAG Indexing, Citations, Spoiler-Free AI & Multi-Provider | `api-contract.md`, `ADR-0003`, `ADR-0004`, `ADR-0005` | Not Started |
+| **M3** | On-Demand RAG Indexing, Citations, Spoiler-Free AI & Multi-Provider | `api-contract.md`, `ADR-0003`, `ADR-0004`, `ADR-0005` | Completed |
 | **M4** | Reading Analytics Dashboard, 365-Day Heatmap & Responsive Polish | `ui-ux-wireframes.md`, `srs.md` (`FR-STAT-*`) | Not Started |
 | **M5** | QA Verification Suite, Security/RLS Audit & Vercel Deployment Readiness | `test-plan.md`, `test-cases.md`, `runbook.md` | Not Started |
 
@@ -96,18 +96,18 @@
 ## Milestone 3 (`M3`): On-Demand RAG Indexing & Spoiler-Free AI Co-Reading Studio
 
 ### Indexing & AI Backend
-- [ ] **M3.1** Build client-side semantic chunker (`src/lib/reader/chunker.ts`) + EPUB/PDF extractors (`epub-extractor.ts`, `pdf-extractor.ts`) computing `chunk_index`, `chapter_title`, `progress_pct` (`0..1`), `locator`, and zero-text scanned PDF detection.
-- [ ] **M3.2** Implement Vercel AI SDK multi-provider factory (`src/lib/ai/provider.ts`: Gemini default + OpenAI / DeepSeek / OpenRouter), 768-dim Gemini embeddings (`src/lib/ai/embeddings.ts`), prompts (`prompts.ts`), and `[cite:<id>]` parser (`citations.ts`).
-- [ ] **M3.3** Implement `POST`/`DELETE /api/books/[bookId]/index` (idempotent 20-chunk batch upsert + `index_progress` updates) and highlight embedding sync on highlight create/update.
-- [ ] **M3.4** Implement streaming SSE routes: `/api/ai/chat` (single-book + cross-library), `/api/ai/explain` (spoiler-free), `/api/ai/summarize`, `/api/ai/catch-up` (database-enforced `progress_pct <= currentProgressPct`), and `/api/ai/conversations/*`.
+- [x] **M3.1** Build client-side semantic chunker (`src/lib/reader/chunker.ts`) + EPUB/PDF extractors (`epub-extractor.ts`, `pdf-extractor.ts`) computing `chunk_index`, `chapter_title`, `progress_pct` (`0..1`), `locator`, and zero-text scanned PDF detection.
+- [x] **M3.2** Implement Vercel AI SDK multi-provider factory (`src/lib/ai/provider.ts`: Gemini default + OpenAI / DeepSeek / OpenRouter), 768-dim Gemini embeddings (`src/lib/ai/embeddings.ts`), prompts (`prompts.ts`), and `[cite:<id>]` parser (`citations.ts`).
+- [x] **M3.3** Implement `POST`/`DELETE /api/books/[bookId]/index` (idempotent 20-chunk batch upsert + `index_progress` updates) and highlight embedding sync on highlight create/update.
+- [x] **M3.4** Implement streaming SSE routes: `/api/ai/chat` (single-book + cross-library), `/api/ai/explain` (spoiler-free), `/api/ai/summarize`, `/api/ai/catch-up` (database-enforced `progress_pct <= currentProgressPct`), and `/api/ai/conversations/*`.
 
 ### Frontend AI Studio
-- [ ] **M3.5** Build `IndexProgressModal` / badge trigger on `BookCard` and inside `ReaderAiPanel` with rate-limited batch queue, exponential backoff retry on `429`, and pause/resume.
-- [ ] **M3.6** Build `ReaderAiPanel`, `ChatMessageList`, and clickable **`CitationChip`** (`[Book · Chapter/Page]`) wired to `ReaderAdapter.goTo` + `flashHighlight` (and cross-book navigation from `/chat`).
-- [ ] **M3.7** Build `/chat` (cross-library global RAG studio) and `/settings` (AI provider/model selector, locale, default typography).
+- [x] **M3.5** Build `IndexProgressModal` / badge trigger on `BookCard` and inside `ReaderAiPanel` with rate-limited batch queue, exponential backoff retry on `429`, and pause/resume.
+- [x] **M3.6** Build `ReaderAiPanel`, `ChatMessageList`, and clickable **`CitationChip`** (`[Book · Chapter/Page]`) wired to `ReaderAdapter.goTo` + `flashHighlight` (and cross-book navigation from `/chat`).
+- [x] **M3.7** Build `/chat` (cross-library global RAG studio) and `/settings` (AI provider/model selector, locale, default typography).
 
 ### Tests & Verification
-- [ ] **M3.8** Add unit & integration tests for chunker, batch upsert idempotency, spoiler-free `p_max_progress` enforcement, `[cite:<id>]` parsing, scanned PDF guard, and multi-provider factory (`TC-AI-01`..`TC-AI-06`).
+- [x] **M3.8** Add unit & integration tests for chunker, batch upsert idempotency, spoiler-free `p_max_progress` enforcement, `[cite:<id>]` parsing, scanned PDF guard, and multi-provider factory (`TC-AI-01`..`TC-AI-06`).
 
 **Definition of Done (`M3`):**
 - `npm run typecheck && npm run lint && npm test -- --run && npm run build` pass cleanly.
@@ -156,3 +156,4 @@
 | `2026-12-31` | M0 | Completed M0.1–M0.9: Next.js 15 + Tailwind CSS v4 + shadcn/ui + `next-intl` (`zh` default / `en`) + Warm Editorial tokens (`Light Paper`/`Sepia`/`Dark Studio`) + `0001_initial_schema.sql` (9 tables, RLS, `books` Storage bucket, HNSW/GIN indexes, 3 RPCs) + Supabase SSR & `ALLOWED_EMAILS` guard + `/api/health` + `/api/settings` + `/login` + `SetupBanner` + responsive dashboard shell & `/library` empty state + 12 unit tests (`TC-AUTH-02`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 12/12, `next build`, and live `localhost:3000` unconfigured smoke check). |
 | `2026-12-31` | M1 | Completed M1.1–M1.8: SSRF URL/DNS/redirect validator (`ssrf.ts`), full Books CRUD + signed upload/download URLs + Google Books/Open Library enrichment, Gutendex & OPDS Atom/XML proxies + SSRF-guarded server importer, client-side EPUB metadata/cover extraction (`JSZip`) + `UploadDropzone`, `/library` bookshelf grid (`BookCard`, filters, `MetadataEnrichModal`, delete dialog), `/discover` (`GutendexBrowser` + `OpdsBrowser`), and 13 new unit/API tests (`TC-SEC-01`, `TC-ING-01`..`TC-ING-05`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 25/25, `next build`, and live `localhost:3000` smoke check). |
 | `2027-01-01` | M2 | Completed M2.1–M2.8: `Locator` codec & unified `ReaderAdapter`, `FoliateReaderView` (`foliate-js` client-only dynamic import), `PdfReaderView` (`pdfjs-dist` + `public/pdf.worker.min.mjs` + paper/sepia/dark CSS tinting + scanned-PDF notice), `ReaderShell`/`ReaderToolbar`/`ReaderTocPanel`/`SelectionPopover` (Zero-Chrome ↔ 2P ↔ 3P + `F` shortcut + mobile tap-zones & swipeable Bottom Sheet + 2s debounced/`pagehide` sync), Highlights/Tags/FTS APIs, `/notes` page with click-to-jump + 2.5s amber pulse, and 7 new tests (`TC-RDR-01`, `TC-NOTE-01`, `TC-NOTE-03`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 32/32, `next build` with zero SSR errors, and live `localhost:3000` smoke check). |
+| `2027-01-01` | M3 | Completed M3.1–M3.8: Client semantic chunker & EPUB/PDF extractors (with zero-text scanned PDF detection), Vercel AI SDK multi-provider factory (`gemini`/`openai`/`deepseek`/`openrouter`) + locked 768-dim Gemini embeddings, grounded prompts & `[cite:<id>]` parser, idempotent 20-chunk `/api/books/[bookId]/index` + highlight embedding sync, SSE streaming routes (`/api/ai/chat`, `/explain`, `/summarize`, `/catch-up`, `/conversations/*`) with database-enforced `p_max_progress` spoiler cap, `IndexProgressModal` (pause/resume & 429 backoff), `CitationChip` + `ChatMessageList` + `ReaderAiPanel`, `/chat` global RAG studio, `/settings` multi-provider config, and 7 new tests (`TC-AI-01`..`TC-AI-06`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 39/39, `next build` 27/27 routes, and live `localhost:3000` smoke check). |

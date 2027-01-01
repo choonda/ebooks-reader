@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { BookCard } from '@/components/library/BookCard';
+import { IndexProgressModal } from '@/components/library/IndexProgressModal';
 import { MetadataEnrichModal } from '@/components/library/MetadataEnrichModal';
 import { UploadDropzone } from '@/components/library/UploadDropzone';
 import { Badge } from '@/components/ui/badge';
@@ -54,6 +55,7 @@ export function BookshelfView({
 
   // Modals
   const [editingBook, setEditingBook] = React.useState<Book | null>(null);
+  const [indexingBook, setIndexingBook] = React.useState<Book | null>(null);
   const [deletingBook, setDeletingBook] = React.useState<Book | null>(null);
   const [isDeleting, setIsDeleting] = React.useState(false);
 
@@ -249,6 +251,7 @@ export function BookshelfView({
                 compact
                 onEdit={setEditingBook}
                 onDelete={setDeletingBook}
+                onIndex={setIndexingBook}
               />
             ))}
           </div>
@@ -358,6 +361,7 @@ export function BookshelfView({
                 book={book}
                 onEdit={setEditingBook}
                 onDelete={setDeletingBook}
+                onIndex={setIndexingBook}
               />
             ))}
           </div>
@@ -372,6 +376,39 @@ export function BookshelfView({
           if (!open) setEditingBook(null);
         }}
         onUpdated={handleUpdated}
+      />
+
+      {/* On-Demand AI Vector Indexing Modal */}
+      <IndexProgressModal
+        book={indexingBook}
+        open={Boolean(indexingBook)}
+        onOpenChange={(open) => {
+          if (!open) setIndexingBook(null);
+        }}
+        onProgressUpdated={({ bookId, indexStatus, indexProgress, totalChunks }) => {
+          setBooks((prev) =>
+            prev.map((b) =>
+              b.id === bookId
+                ? {
+                    ...b,
+                    indexStatus,
+                    indexProgress,
+                    totalChunks: totalChunks ?? b.totalChunks,
+                  }
+                : b
+            )
+          );
+          setIndexingBook((prev) =>
+            prev && prev.id === bookId
+              ? {
+                  ...prev,
+                  indexStatus,
+                  indexProgress,
+                  totalChunks: totalChunks ?? prev.totalChunks,
+                }
+              : prev
+          );
+        }}
       />
 
       {/* Delete Confirmation Dialog */}

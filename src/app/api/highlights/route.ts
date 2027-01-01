@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
+import { tryGenerateHighlightEmbedding } from '@/lib/ai/embeddings';
 import { AppError, handleApiError } from '@/lib/api/errors';
 import { createHighlightSchema, highlightColorSchema } from '@/lib/api/schemas';
 import {
@@ -88,6 +89,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const embedding = await tryGenerateHighlightEmbedding(
+      input.quoteText,
+      input.noteText
+    );
+
     const { data: inserted, error: insertError } = await supabase
       .from('highlights')
       .insert({
@@ -99,6 +105,7 @@ export async function POST(request: NextRequest) {
         chapter_title: input.chapterTitle,
         locator: normalizedLocator,
         progress_pct: input.progressPct,
+        ...(embedding ? { embedding } : {}),
       })
       .select('id')
       .single<{ id: string }>();

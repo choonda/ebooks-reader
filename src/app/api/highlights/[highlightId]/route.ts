@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
+import { tryGenerateHighlightEmbedding } from '@/lib/ai/embeddings';
 import { AppError, handleApiError } from '@/lib/api/errors';
 import { updateHighlightSchema } from '@/lib/api/schemas';
 import {
@@ -43,9 +44,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     const { data: existing, error: existsError } = await supabase
       .from('highlights')
-      .select('id')
+      .select('id, quote_text')
       .eq('id', highlightId)
-      .maybeSingle<{ id: string }>();
+      .maybeSingle<{ id: string; quote_text: string }>();
 
     if (existsError) {
       throw new AppError('INTERNAL_ERROR', existsError.message, 500);
@@ -56,7 +57,16 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     const updatePayload: Record<string, unknown> = {};
     if (input.color !== undefined) updatePayload.color = input.color;
-    if (input.noteText !== undefined) updatePayload.note_text = input.noteText;
+    if (input.noteText !== undefined) {
+      updatePayload.note_text = input.noteText;
+      const reEmbedded = await tryGenerateHighlightEmbedding(
+        existing.quote_text,
+        input.noteText
+      );
+      if (reEmbedded) {
+        updatePayload.embedding = reEmbedded;
+      }
+    }
 
     if (Object.keys(updatePayload).length > 0) {
       const { error: updateError } = await supabase

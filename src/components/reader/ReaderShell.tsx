@@ -10,15 +10,17 @@ import {
   ChevronRight,
   Loader2,
   Minimize2,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useTheme } from '@/components/providers/ThemeProvider';
+import {
+  ReaderAiPanel,
+  type PendingExplainRequest,
+} from '@/components/reader/ReaderAiPanel';
 import { ReaderTocPanel } from '@/components/reader/ReaderTocPanel';
 import { ReaderToolbar } from '@/components/reader/ReaderToolbar';
 import { SelectionPopover } from '@/components/reader/SelectionPopover';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type {
   ReaderAdapter,
@@ -30,6 +32,7 @@ import { cn } from '@/lib/utils';
 import {
   DEFAULT_THEME_PREFS,
   type Book,
+  type CitationItem,
   type Highlight,
   type HighlightColor,
   type Locator,
@@ -109,9 +112,8 @@ export function ReaderShell({
     book.lastLocator?.chapterTitle ?? ''
   );
   const [progressPct, setProgressPct] = React.useState<number>(book.progressPct);
-  const [aiPreviewSelection, setAiPreviewSelection] = React.useState<string | null>(
-    null
-  );
+  const [pendingExplain, setPendingExplain] =
+    React.useState<PendingExplainRequest | null>(null);
 
   // Mobile Bottom Sheet state + swipe gesture tracking
   const [mobileSheetOpen, setMobileSheetOpen] = React.useState(false);
@@ -353,10 +355,10 @@ export function ReaderShell({
   };
 
   const handleQuickAiAction = (
-    _mode: 'explain' | 'translate',
+    mode: 'explain' | 'translate',
     selectedText: string
   ) => {
-    setAiPreviewSelection(selectedText);
+    setPendingExplain({ id: Date.now(), mode, selectedText });
     setSelection(null);
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {
       setMobileSheetTab('ai');
@@ -364,6 +366,13 @@ export function ReaderShell({
     } else {
       handleUpdateThemePrefs({ layoutMode: 'three-panel' });
     }
+  };
+
+  const handleJumpToCitation = (citation: CitationItem) => {
+    setMobileSheetOpen(false);
+    void adapterRef.current?.goTo(citation.locator).then(() => {
+      adapterRef.current?.flashHighlight(citation.locator, 2500);
+    });
   };
 
   const isPureMode = themePrefs.layoutMode === 'pure';
@@ -577,30 +586,16 @@ export function ReaderShell({
         {showRightPanel && (
           <aside
             data-testid="reader-right-panel"
-            className="hidden h-full w-80 shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 lg:flex"
+            className="hidden h-full w-80 shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] lg:flex xl:w-96"
           >
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
-              <div className="flex items-center gap-2">
-                <Sparkles className="size-4 text-[var(--accent-primary)]" />
-                <h2 className="font-serif text-base font-semibold text-[var(--ink-primary)]">
-                  {t('aiStudioTitle')}
-                </h2>
-              </div>
-              <Badge variant="indexing" className="text-[10px]">
-                {t('spoilerGuardBadge', { progress: progressPercent })}
-              </Badge>
-            </div>
-
-            <div className="mt-4 flex-1 space-y-3 overflow-y-auto text-xs leading-relaxed text-[var(--ink-secondary)]">
-              {aiPreviewSelection && (
-                <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-                  <p className="font-serif text-[var(--ink-primary)]">
-                    “{aiPreviewSelection}”
-                  </p>
-                </div>
-              )}
-              <p>{t('aiStudioDesc', { progress: progressPercent })}</p>
-            </div>
+            <ReaderAiPanel
+              book={book}
+              currentProgressPct={progressPct}
+              supabaseConfigured={supabaseConfigured}
+              pendingExplain={pendingExplain}
+              onExplainHandled={() => setPendingExplain(null)}
+              onJumpToCitation={handleJumpToCitation}
+            />
           </aside>
         )}
       </div>
@@ -679,17 +674,14 @@ export function ReaderShell({
 
             <div className="min-h-0 flex-1 overflow-y-auto">
               {mobileSheetTab === 'ai' ? (
-                <div className="space-y-3 p-4 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                  <Badge variant="indexing">
-                    {t('spoilerGuardBadge', { progress: progressPercent })}
-                  </Badge>
-                  {aiPreviewSelection && (
-                    <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 font-serif text-[var(--ink-primary)]">
-                      “{aiPreviewSelection}”
-                    </div>
-                  )}
-                  <p>{t('aiStudioDesc', { progress: progressPercent })}</p>
-                </div>
+                <ReaderAiPanel
+                  book={book}
+                  currentProgressPct={progressPct}
+                  supabaseConfigured={supabaseConfigured}
+                  pendingExplain={pendingExplain}
+                  onExplainHandled={() => setPendingExplain(null)}
+                  onJumpToCitation={handleJumpToCitation}
+                />
               ) : (
                 <ReaderTocPanel
                   toc={toc}

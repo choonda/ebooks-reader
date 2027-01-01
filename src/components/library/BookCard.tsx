@@ -13,6 +13,7 @@ interface BookCardProps {
   compact?: boolean;
   onEdit: (book: Book) => void;
   onDelete: (book: Book) => void;
+  onIndex?: (book: Book) => void;
   onQuickStatusChange?: (book: Book, status: BookStatus) => void;
 }
 
@@ -36,6 +37,7 @@ export function BookCard({
   compact = false,
   onEdit,
   onDelete,
+  onIndex,
 }: BookCardProps) {
   const t = useTranslations('library');
   const progressPercent = Math.round(Math.min(1, Math.max(0, book.progressPct)) * 100);
@@ -90,10 +92,16 @@ export function BookCard({
             >
               {book.title}
             </Link>
-            <Badge variant={indexBadge.variant} className="shrink-0">
-              {book.indexStatus === 'ready' && <Sparkles className="size-3" />}
-              {indexBadge.label}
-            </Badge>
+            <button
+              type="button"
+              onClick={() => onIndex?.(book)}
+              className="shrink-0 cursor-pointer"
+            >
+              <Badge variant={indexBadge.variant}>
+                {book.indexStatus === 'ready' && <Sparkles className="size-3" />}
+                {indexBadge.label}
+              </Badge>
+            </button>
           </div>
 
           <p className="truncate text-xs text-[var(--ink-secondary)]">{book.author}</p>
@@ -151,10 +159,19 @@ export function BookCard({
         </div>
 
         <div className="absolute top-2.5 right-2.5">
-          <Badge variant={indexBadge.variant} className="shadow-xs">
-            {book.indexStatus === 'ready' && <Sparkles className="size-3" />}
-            {indexBadge.label}
-          </Badge>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              onIndex?.(book);
+            }}
+            className="cursor-pointer"
+          >
+            <Badge variant={indexBadge.variant} className="shadow-xs hover:opacity-90">
+              {book.indexStatus === 'ready' && <Sparkles className="size-3" />}
+              {indexBadge.label}
+            </Badge>
+          </button>
         </div>
       </Link>
 
