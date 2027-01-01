@@ -56,7 +56,7 @@ export default async function StatsPage() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <div className="border-b border-[var(--border-subtle)] pb-6">
         <h1 className="font-serif text-3xl font-semibold tracking-tight text-[var(--ink-primary)]">
           {t('title')}

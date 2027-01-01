@@ -67,23 +67,23 @@ export function ReadingHeatmap({ heatmap }: ReadingHeatmapProps) {
     : null;
 
   return (
-    <Card>
+    <Card className="min-w-0 overflow-hidden">
       <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2 text-lg">
-            <Flame className="size-4 text-[var(--accent-primary)]" />
+            <Flame className="size-4 shrink-0 text-[var(--accent-primary)]" />
             <span>{t('heatmapTitle')}</span>
           </CardTitle>
           <CardDescription>{t('heatmapSubtitle')}</CardDescription>
         </div>
 
-        <Badge variant="secondary">
+        <Badge variant="secondary" className="w-fit shrink-0">
           {t('heatmapActiveDays', { days: activeDays })}
         </Badge>
       </CardHeader>
 
-      <CardContent className="space-y-4">
-        <div className="overflow-x-auto pb-2">
+      <CardContent className="min-w-0 space-y-4">
+        <div className="w-full max-w-full overflow-x-auto pb-2">
           <div
             role="grid"
             aria-label={t('heatmapTitle')}
