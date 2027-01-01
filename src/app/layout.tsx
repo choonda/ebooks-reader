@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Inter, Newsreader, Noto_Sans_SC, Noto_Serif_SC } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
@@ -37,6 +37,16 @@ export const metadata: Metadata = {
   title: 'ebooks-reader — Personal Ebook Knowledge Base & AI Co-Reading Studio',
   description:
     'A warm-editorial personal ebook library with EPUB/PDF reading, paper tinting, multi-color highlights, cross-book FTS search, and spoiler-free AI co-reading.',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FBF9F5' },
+    { media: '(prefers-color-scheme: dark)', color: '#1B1A18' },
+  ],
 };
 
 const THEME_INIT_SCRIPT = `

@@ -164,6 +164,7 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
 
   body {
@@ -171,7 +172,14 @@
     color: var(--ink-primary);
     font-family: var(--font-sans);
     min-height: 100dvh;
+    overflow-x: clip;
     transition: background-color 180ms ease, color 180ms ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
   }
 }
 
