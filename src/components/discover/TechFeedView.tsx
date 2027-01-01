@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { CustomSelect } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import type {
   DiscoverBookmark,
@@ -351,21 +352,21 @@ export function TechFeedView({ supabaseConfigured }: TechFeedViewProps) {
             />
           </div>
 
-          <select
-            aria-label={t('feed.allSources')}
+          <CustomSelect
+            ariaLabel={t('feed.allSources')}
             value={sourceFilter}
-            onChange={(e) => setSourceFilter(e.target.value)}
-            className="h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink-primary)] sm:w-52"
-          >
-            <option value="">{t('feed.allSources')}</option>
-            {sources
-              .filter((s) => s.enabled)
-              .map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.language.toUpperCase()})
-                </option>
-              ))}
-          </select>
+            onValueChange={setSourceFilter}
+            className="sm:w-52"
+            options={[
+              { value: '', label: t('feed.allSources') },
+              ...sources
+                .filter((s) => s.enabled)
+                .map((s) => ({
+                  value: s.id,
+                  label: `${s.name} (${s.language.toUpperCase()})`,
+                })),
+            ]}
+          />
         </div>
       </div>
 

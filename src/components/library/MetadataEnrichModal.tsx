@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CustomSelect } from '@/components/ui/select';
 import type { Book, BookStatus, MetadataCandidate } from '@/types/domain';
 
 interface MetadataEnrichModalProps {
@@ -278,16 +279,16 @@ export function MetadataEnrichModal({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="edit-status">{t('enrich.fieldStatus')}</Label>
-              <select
+              <CustomSelect
                 id="edit-status"
                 value={status}
-                onChange={(e) => setStatus(e.target.value as BookStatus)}
-                className="flex h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
-              >
-                <option value="want">{t('filterStatusWant')}</option>
-                <option value="reading">{t('filterStatusReading')}</option>
-                <option value="finished">{t('filterStatusFinished')}</option>
-              </select>
+                onValueChange={(v) => setStatus(v as BookStatus)}
+                options={[
+                  { value: 'want', label: t('filterStatusWant') },
+                  { value: 'reading', label: t('filterStatusReading') },
+                  { value: 'finished', label: t('filterStatusFinished') },
+                ]}
+              />
             </div>
 
             <div className="space-y-1.5">

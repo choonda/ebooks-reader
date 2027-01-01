@@ -28,6 +28,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { CustomSelect } from '@/components/ui/select';
 import type { Book, BookFormat, BookStatus, IndexStatus } from '@/types/domain';
 
 interface BookshelfViewProps {
@@ -156,7 +157,7 @@ export function BookshelfView({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       {/* Top Toolbar */}
       <div className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -207,64 +208,72 @@ export function BookshelfView({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label={t('filterStatusAll')}
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+          <CustomSelect
+            size="sm"
+            ariaLabel={t('filterStatusAll')}
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as 'all' | BookStatus)}
-            className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-[var(--ink-primary)]"
-          >
-            <option value="all">{t('filterStatusAll')}</option>
-            <option value="want">{t('filterStatusWant')}</option>
-            <option value="reading">{t('filterStatusReading')}</option>
-            <option value="finished">{t('filterStatusFinished')}</option>
-          </select>
+            onValueChange={(v) => setStatusFilter(v as 'all' | BookStatus)}
+            className="sm:w-32"
+            options={[
+              { value: 'all', label: t('filterStatusAll') },
+              { value: 'want', label: t('filterStatusWant') },
+              { value: 'reading', label: t('filterStatusReading') },
+              { value: 'finished', label: t('filterStatusFinished') },
+            ]}
+          />
 
-          <select
-            aria-label={t('filterFormatAll')}
+          <CustomSelect
+            size="sm"
+            ariaLabel={t('filterFormatAll')}
             value={formatFilter}
-            onChange={(e) => setFormatFilter(e.target.value as 'all' | BookFormat)}
-            className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-[var(--ink-primary)]"
-          >
-            <option value="all">{t('filterFormatAll')}</option>
-            <option value="epub">EPUB</option>
-            <option value="pdf">PDF</option>
-          </select>
+            onValueChange={(v) => setFormatFilter(v as 'all' | BookFormat)}
+            className="sm:w-28"
+            options={[
+              { value: 'all', label: t('filterFormatAll') },
+              { value: 'epub', label: 'EPUB' },
+              { value: 'pdf', label: 'PDF' },
+            ]}
+          />
 
-          <select
-            aria-label={t('filterIndexAll')}
+          <CustomSelect
+            size="sm"
+            ariaLabel={t('filterIndexAll')}
             value={indexFilter}
-            onChange={(e) => setIndexFilter(e.target.value as 'all' | IndexStatus)}
-            className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-[var(--ink-primary)]"
-          >
-            <option value="all">{t('filterIndexAll')}</option>
-            <option value="none">{t('badgeNotIndexed')}</option>
-            <option value="ready">{t('badgeReady')}</option>
-            <option value="failed">{t('badgeFailed')}</option>
-          </select>
+            onValueChange={(v) => setIndexFilter(v as 'all' | IndexStatus)}
+            className="sm:w-36"
+            options={[
+              { value: 'all', label: t('filterIndexAll') },
+              { value: 'none', label: t('badgeNotIndexed') },
+              { value: 'ready', label: t('badgeReady') },
+              { value: 'failed', label: t('badgeFailed') },
+            ]}
+          />
 
-          <select
-            aria-label={t('sortRecent')}
+          <CustomSelect
+            size="sm"
+            ariaLabel={t('sortRecent')}
             value={sortBy}
-            onChange={(e) =>
-              setSortBy(e.target.value as 'last_read_at' | 'created_at' | 'title')
+            onValueChange={(v) =>
+              setSortBy(v as 'last_read_at' | 'created_at' | 'title')
             }
-            className="h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium text-[var(--ink-primary)]"
-          >
-            <option value="last_read_at">{t('sortRecent')}</option>
-            <option value="created_at">{t('sortAdded')}</option>
-            <option value="title">{t('sortTitle')}</option>
-          </select>
+            className="sm:w-32"
+            options={[
+              { value: 'last_read_at', label: t('sortRecent') },
+              { value: 'created_at', label: t('sortAdded') },
+              { value: 'title', label: t('sortTitle') },
+            ]}
+          />
         </div>
       </div>
 
       {/* Continue Reading Section */}
       {continueReadingBooks.length > 0 && !hasActiveFilters && (
-        <section className="space-y-3">
+        <section className="min-w-0 space-y-3">
           <h2 className="font-serif text-lg font-semibold text-[var(--ink-primary)]">
             {t('continueReading')}
           </h2>
-          <div className="grid gap-3 md:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
             {continueReadingBooks.map((book) => (
               <BookCard
                 key={`continue-${book.id}`}
@@ -365,17 +374,17 @@ export function BookshelfView({
           </CardContent>
         </Card>
       ) : (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-serif text-lg font-semibold text-[var(--ink-primary)]">
+        <section className="min-w-0 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="min-w-0 truncate font-serif text-lg font-semibold text-[var(--ink-primary)]">
               {t('allBooks')}
             </h2>
-            <Badge variant="secondary">
+            <Badge variant="secondary" className="shrink-0">
               {t('booksCount', { count: filteredBooks.length })}
             </Badge>
           </div>
 
-          <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+          <div className="grid min-w-0 grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
             {filteredBooks.map((book) => (
               <BookCard
                 key={book.id}

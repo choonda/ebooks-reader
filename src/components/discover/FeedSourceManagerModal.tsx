@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CustomSelect } from '@/components/ui/select';
 import type { DiscoverFeedSource, FeedLanguage } from '@/types/domain';
 
 interface FeedSourceManagerModalProps {
@@ -247,15 +248,15 @@ export function FeedSourceManagerModal({
 
             <div className="space-y-1.5">
               <Label htmlFor="custom-rss-lang">{t('languageLabel')}</Label>
-              <select
+              <CustomSelect
                 id="custom-rss-lang"
                 value={language}
-                onChange={(e) => setLanguage(e.target.value as FeedLanguage)}
-                className="h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink-primary)]"
-              >
-                <option value="zh">中文 (ZH)</option>
-                <option value="en">English (EN)</option>
-              </select>
+                onValueChange={(v) => setLanguage(v as FeedLanguage)}
+                options={[
+                  { value: 'zh', label: '中文 (ZH)' },
+                  { value: 'en', label: 'English (EN)' },
+                ]}
+              />
             </div>
           </div>
 

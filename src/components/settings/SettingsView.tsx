@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CustomSelect } from '@/components/ui/select';
 import {
   DEFAULT_CHAT_MODELS,
   SUGGESTED_MODELS_BY_PROVIDER,
@@ -151,71 +152,71 @@ export function SettingsView({
         <CardContent className="grid gap-5 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="pref-locale">{t('localeLabel')}</Label>
-            <select
+            <CustomSelect
               id="pref-locale"
               value={locale}
-              onChange={(e) => setLocale(e.target.value as Locale)}
-              className="flex h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink-primary)]"
-            >
-              <option value="zh">简体中文（默认）</option>
-              <option value="en">English</option>
-            </select>
+              onValueChange={(v) => setLocale(v as Locale)}
+              options={[
+                { value: 'zh', label: '简体中文（默认）' },
+                { value: 'en', label: 'English' },
+              ]}
+            />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="pref-theme">{t('defaultThemeLabel')}</Label>
-            <select
+            <CustomSelect
               id="pref-theme"
               value={themePrefs.theme}
-              onChange={(e) =>
+              onValueChange={(v) =>
                 setThemePrefs((prev) => ({
                   ...prev,
-                  theme: e.target.value as ThemeMode,
+                  theme: v as ThemeMode,
                 }))
               }
-              className="flex h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink-primary)]"
-            >
-              <option value="light">{tTheme('light')}</option>
-              <option value="sepia">{tTheme('sepia')}</option>
-              <option value="dark">{tTheme('dark')}</option>
-            </select>
+              options={[
+                { value: 'light', label: tTheme('light') },
+                { value: 'sepia', label: tTheme('sepia') },
+                { value: 'dark', label: tTheme('dark') },
+              ]}
+            />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="pref-font">{t('fontFamilyLabel')}</Label>
-            <select
+            <CustomSelect
               id="pref-font"
               value={themePrefs.fontFamily}
-              onChange={(e) =>
+              onValueChange={(v) =>
                 setThemePrefs((prev) => ({
                   ...prev,
-                  fontFamily: e.target.value as FontFamily,
+                  fontFamily: v as FontFamily,
                 }))
               }
-              className="flex h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink-primary)]"
-            >
-              <option value="serif">{tReader('fontSerif')}</option>
-              <option value="sans">{tReader('fontSans')}</option>
-            </select>
+              options={[
+                { value: 'serif', label: tReader('fontSerif') },
+                { value: 'sans', label: tReader('fontSans') },
+              ]}
+            />
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="pref-layout">{t('layoutModeLabel')}</Label>
-            <select
+            <CustomSelect
               id="pref-layout"
               value={themePrefs.layoutMode}
-              onChange={(e) =>
+              onValueChange={(v) =>
                 setThemePrefs((prev) => ({
                   ...prev,
-                  layoutMode: e.target.value as LayoutMode,
+                  layoutMode: v as LayoutMode,
                 }))
               }
-              className="flex h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 text-sm text-[var(--ink-primary)]"
-            >
-              <option value="pure">{tReader('layoutPure')}</option>
-              <option value="two-panel">{tReader('layoutTwoPanel')}</option>
-              <option value="three-panel">{tReader('layoutThreePanel')}</option>
-            </select>
+              options={[
+                { value: 'pure', label: tReader('layoutPure') },
+                { value: 'two-panel', label: tReader('layoutTwoPanel') },
+                { value: 'three-panel', label: tReader('layoutThreePanel') },
+              ]}
+            />
           </div>
 
           <div className="space-y-2">
