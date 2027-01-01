@@ -17,6 +17,7 @@ const eslintConfig = [
       'out/**',
       'coverage/**',
       'public/pdf.worker.min.mjs',
+      'public/pdfjs/**',
       'next-env.d.ts',
     ],
   },

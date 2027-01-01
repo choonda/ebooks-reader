@@ -3,6 +3,7 @@ import {
   type ChunkPayload,
   type ExtractedSection,
 } from '@/lib/reader/chunker';
+import { buildPdfDocumentOptions, PDF_WORKER_SRC } from '@/lib/reader/pdf-options';
 
 export interface PdfExtractionResult {
   chunks: ChunkPayload[];
@@ -65,12 +66,9 @@ export async function extractPdfChunksFromUrl(
   onProgress?: (currentPage: number, totalPages: number) => void
 ): Promise<PdfExtractionResult> {
   const pdfjsLib = await import('pdfjs-dist');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_SRC;
 
-  const loadingTask = pdfjsLib.getDocument({
-    url: downloadUrl,
-    withCredentials: false,
-  });
+  const loadingTask = pdfjsLib.getDocument(buildPdfDocumentOptions(downloadUrl));
   const doc = await loadingTask.promise;
 
   try {

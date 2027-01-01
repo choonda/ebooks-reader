@@ -1,6 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildSemanticChunks } from '@/lib/reader/chunker';
 import { extractChunksFromPdfPages } from '@/lib/reader/pdf-extractor';
+import {
+  buildPdfDocumentOptions,
+  PDF_CMAP_URL,
+  PDF_ICC_URL,
+  PDF_STANDARD_FONT_DATA_URL,
+  PDF_WASM_URL,
+} from '@/lib/reader/pdf-options';
 
 describe('Client semantic chunker & scanned PDF guard (TC-AI-01, TC-AI-05)', () => {
   it('TC-AI-01: produces 500-800 char chunks with monotonic progressPct for English and Chinese prose', () => {
@@ -57,5 +66,26 @@ describe('Client semantic chunker & scanned PDF guard (TC-AI-01, TC-AI-05)', () 
     expect(result.totalChars).toBe(0);
     expect(result.chunks).toEqual([]);
     expect(result.totalPages).toBe(3);
+  });
+
+  it('configures pdfjs-dist with local CMap, standard fonts, ICC, WASM, and system fonts for CJK PDFs', () => {
+    const opts = buildPdfDocumentOptions('https://example.com/book.pdf');
+    expect(opts).toEqual({
+      url: 'https://example.com/book.pdf',
+      withCredentials: false,
+      cMapUrl: PDF_CMAP_URL,
+      cMapPacked: true,
+      standardFontDataUrl: PDF_STANDARD_FONT_DATA_URL,
+      iccUrl: PDF_ICC_URL,
+      wasmUrl: PDF_WASM_URL,
+      useSystemFonts: true,
+    });
+
+    const publicDir = path.join(process.cwd(), 'public');
+    expect(fs.existsSync(path.join(publicDir, 'pdf.worker.min.mjs'))).toBe(true);
+    expect(fs.existsSync(path.join(publicDir, 'pdfjs', 'cmaps', 'UniGB-UCS2-H.bcmap'))).toBe(true);
+    expect(fs.existsSync(path.join(publicDir, 'pdfjs', 'standard_fonts'))).toBe(true);
+    expect(fs.existsSync(path.join(publicDir, 'pdfjs', 'iccs'))).toBe(true);
+    expect(fs.existsSync(path.join(publicDir, 'pdfjs', 'wasm'))).toBe(true);
   });
 });
