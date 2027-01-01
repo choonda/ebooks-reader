@@ -16,7 +16,7 @@
 | :--- | :--- | :--- | :--- |
 | **M0** | Project Foundation, Warm Editorial Theme, i18n, Supabase Schema & Auth | `sdd.md`, `database-schema.md`, `ui-ux-wireframes.md`, `ADR-0001` | Completed |
 | **M1** | Hybrid Book Ingestion (Upload, Gutendex, OPDS, Enrichment & Bookshelf) | `api-contract.md`, `openapi.yaml`, `srs.md` (`FR-ING-*`) | Completed |
-| **M2** | Unified Reader (`foliate-js` + `PDF.js`), PDF Tinting, 3-Panel, Highlights & FTS | `sdd.md`, `ui-ux-wireframes.md`, `ADR-0002` | Not Started |
+| **M2** | Unified Reader (`foliate-js` + `PDF.js`), PDF Tinting, 3-Panel, Highlights & FTS | `sdd.md`, `ui-ux-wireframes.md`, `ADR-0002` | Completed |
 | **M3** | On-Demand RAG Indexing, Citations, Spoiler-Free AI & Multi-Provider | `api-contract.md`, `ADR-0003`, `ADR-0004`, `ADR-0005` | Not Started |
 | **M4** | Reading Analytics Dashboard, 365-Day Heatmap & Responsive Polish | `ui-ux-wireframes.md`, `srs.md` (`FR-STAT-*`) | Not Started |
 | **M5** | QA Verification Suite, Security/RLS Audit & Vercel Deployment Readiness | `test-plan.md`, `test-cases.md`, `runbook.md` | Not Started |
@@ -73,18 +73,18 @@
 ## Milestone 2 (`M2`): Unified Reader, PDF Tinting, 3-Panel Studio, Highlights & FTS
 
 ### Core Reader Abstraction
-- [ ] **M2.1** Implement `Locator` codec (`src/lib/reader/locator.ts`) and `ReaderAdapter` interface (`src/lib/reader/adapter.ts`).
-- [ ] **M2.2** Build `FoliateReaderView` (`foliate-js` loaded via `next/dynamic(..., { ssr: false })`) supporting TOC, CFI navigation, paginated/scrolled layout, typography theming, highlight rendering, and `flashHighlight` pulse animation.
-- [ ] **M2.3** Build `PdfReaderView` (`pdfjs-dist`) with selectable text layer, page navigation, **PDF paper/sepia/dark CSS tinting** + per-session tint toggle, highlight overlays, and scanned-PDF read-only fallback.
+- [x] **M2.1** Implement `Locator` codec (`src/lib/reader/locator.ts`) and `ReaderAdapter` interface (`src/lib/reader/adapter.ts`).
+- [x] **M2.2** Build `FoliateReaderView` (`foliate-js` loaded via `next/dynamic(..., { ssr: false })`) supporting TOC, CFI navigation, paginated/scrolled layout, typography theming, highlight rendering, and `flashHighlight` pulse animation.
+- [x] **M2.3** Build `PdfReaderView` (`pdfjs-dist`) with selectable text layer, page navigation, **PDF paper/sepia/dark CSS tinting** + per-session tint toggle, highlight overlays, and scanned-PDF read-only fallback.
 
 ### Reader Workspace & Highlights/Search
-- [ ] **M2.4** Build `ReaderShell`, `ReaderToolbar`, `ReaderTocPanel`, and `SelectionPopover` supporting **Zero-Chrome ↔ 2-Panel ↔ 3-Panel** switching (`F` shortcut) on desktop and **tap-zone pagination + swipeable Bottom Sheet** on `< 1024px` viewports.
-- [ ] **M2.5** Wire debounced (`2s`) + `pagehide` cross-device reading position sync (`PATCH /api/books/[bookId]`) and persisted `theme_prefs` (`PATCH /api/settings`).
-- [ ] **M2.6** Implement Highlights, Tags & Cross-Book FTS APIs (`/api/highlights`, `/api/highlights/[highlightId]`, `/api/tags`, `/api/tags/[tagId]`, `/api/search`).
-- [ ] **M2.7** Build `/notes` page (`HighlightCard`, `TagManager`, `GlobalSearchBar`) with click-to-jump (`/read/[bookId]?jump=<locator>`) triggering 2.5s warm amber pulse flash.
+- [x] **M2.4** Build `ReaderShell`, `ReaderToolbar`, `ReaderTocPanel`, and `SelectionPopover` supporting **Zero-Chrome ↔ 2-Panel ↔ 3-Panel** switching (`F` shortcut) on desktop and **tap-zone pagination + swipeable Bottom Sheet** on `< 1024px` viewports.
+- [x] **M2.5** Wire debounced (`2s`) + `pagehide` cross-device reading position sync (`PATCH /api/books/[bookId]`) and persisted `theme_prefs` (`PATCH /api/settings`).
+- [x] **M2.6** Implement Highlights, Tags & Cross-Book FTS APIs (`/api/highlights`, `/api/highlights/[highlightId]`, `/api/tags`, `/api/tags/[tagId]`, `/api/search`).
+- [x] **M2.7** Build `/notes` page (`HighlightCard`, `TagManager`, `GlobalSearchBar`) with click-to-jump (`/read/[bookId]?jump=<locator>`) triggering 2.5s warm amber pulse flash.
 
 ### Tests & Verification
-- [ ] **M2.8** Add unit & integration tests for `locator.ts`, highlights/tags CRUD, and FTS search (`TC-RDR-01`, `TC-NOTE-01`, `TC-NOTE-03`).
+- [x] **M2.8** Add unit & integration tests for `locator.ts`, highlights/tags CRUD, and FTS search (`TC-RDR-01`, `TC-NOTE-01`, `TC-NOTE-03`).
 
 **Definition of Done (`M2`):**
 - `npm run typecheck && npm run lint && npm test -- --run && npm run build` pass cleanly.
@@ -155,3 +155,4 @@
 | `2026-12-30` | Pre-M0 | Completed `/grill-me` requirements interview & generated full AI-ready SDLC documentation suite (`docs/01-planning` through `docs/06-implementation`). | Project named `ebooks-reader` at `C:\Users\Tan Choon Da\Documents\self project\ebooks-reader`. |
 | `2026-12-31` | M0 | Completed M0.1–M0.9: Next.js 15 + Tailwind CSS v4 + shadcn/ui + `next-intl` (`zh` default / `en`) + Warm Editorial tokens (`Light Paper`/`Sepia`/`Dark Studio`) + `0001_initial_schema.sql` (9 tables, RLS, `books` Storage bucket, HNSW/GIN indexes, 3 RPCs) + Supabase SSR & `ALLOWED_EMAILS` guard + `/api/health` + `/api/settings` + `/login` + `SetupBanner` + responsive dashboard shell & `/library` empty state + 12 unit tests (`TC-AUTH-02`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 12/12, `next build`, and live `localhost:3000` unconfigured smoke check). |
 | `2026-12-31` | M1 | Completed M1.1–M1.8: SSRF URL/DNS/redirect validator (`ssrf.ts`), full Books CRUD + signed upload/download URLs + Google Books/Open Library enrichment, Gutendex & OPDS Atom/XML proxies + SSRF-guarded server importer, client-side EPUB metadata/cover extraction (`JSZip`) + `UploadDropzone`, `/library` bookshelf grid (`BookCard`, filters, `MetadataEnrichModal`, delete dialog), `/discover` (`GutendexBrowser` + `OpdsBrowser`), and 13 new unit/API tests (`TC-SEC-01`, `TC-ING-01`..`TC-ING-05`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 25/25, `next build`, and live `localhost:3000` smoke check). |
+| `2027-01-01` | M2 | Completed M2.1–M2.8: `Locator` codec & unified `ReaderAdapter`, `FoliateReaderView` (`foliate-js` client-only dynamic import), `PdfReaderView` (`pdfjs-dist` + `public/pdf.worker.min.mjs` + paper/sepia/dark CSS tinting + scanned-PDF notice), `ReaderShell`/`ReaderToolbar`/`ReaderTocPanel`/`SelectionPopover` (Zero-Chrome ↔ 2P ↔ 3P + `F` shortcut + mobile tap-zones & swipeable Bottom Sheet + 2s debounced/`pagehide` sync), Highlights/Tags/FTS APIs, `/notes` page with click-to-jump + 2.5s amber pulse, and 7 new tests (`TC-RDR-01`, `TC-NOTE-01`, `TC-NOTE-03`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 32/32, `next build` with zero SSR errors, and live `localhost:3000` smoke check). |

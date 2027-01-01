@@ -98,3 +98,28 @@ export const discoverImportSchema = z.object({
   format: bookFormatSchema,
 });
 
+export const createHighlightSchema = z.object({
+  bookId: z.string().uuid('bookId must be a valid UUID.'),
+  color: highlightColorSchema.default('amber'),
+  quoteText: z.string().trim().min(1, 'quoteText is required.').max(8000),
+  noteText: z.string().trim().max(8000).optional().default(''),
+  chapterTitle: z.string().trim().max(300).optional().default(''),
+  locator: locatorSchema,
+  progressPct: z.number().min(0).max(1).optional().default(0),
+  tagIds: z.array(z.string().uuid()).max(20).optional().default([]),
+});
+
+export const updateHighlightSchema = z
+  .object({
+    color: highlightColorSchema.optional(),
+    noteText: z.string().trim().max(8000).optional(),
+    tagIds: z.array(z.string().uuid()).max(20).optional(),
+  })
+  .strict();
+
+export const createTagSchema = z.object({
+  name: z.string().trim().min(1, 'Tag name is required.').max(50),
+  color: z.string().trim().min(1).max(30).optional().default('stone'),
+});
+
+

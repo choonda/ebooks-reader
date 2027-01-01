@@ -1,61 +1,116 @@
-import Link from 'next/link';
-import { ArrowLeft, BookOpenText } from 'lucide-react';
-import { getTranslations } from 'next-intl/server';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { notFound } from 'next/navigation';
+import { ReaderShell } from '@/components/reader/ReaderShell';
+import {
+  BOOK_SELECT_COLUMNS,
+  mapBookRow,
+  type BookRow,
+} from '@/lib/books/mapper';
 import { isSupabaseConfigured } from '@/lib/env';
+import {
+  HIGHLIGHT_SELECT_COLUMNS,
+  mapHighlightRow,
+  type HighlightRow,
+} from '@/lib/notes/mapper';
+import { decodeLocator } from '@/lib/reader/locator';
 import { createClient } from '@/lib/supabase/server';
+import {
+  DEFAULT_THEME_PREFS,
+  type Book,
+  type Highlight,
+  type Tag,
+  type ThemePrefs,
+} from '@/types/domain';
 
-interface ReaderPreviewPageProps {
+interface ReaderPageProps {
   params: Promise<{ bookId: string }>;
+  searchParams: Promise<{ jump?: string }>;
 }
 
-export default async function ReaderPreviewPage({ params }: ReaderPreviewPageProps) {
+export default async function ReaderPage({ params, searchParams }: ReaderPageProps) {
   const { bookId } = await params;
-  const t = await getTranslations('reader');
+  const { jump } = await searchParams;
+  const jumpLocator = decodeLocator(jump);
+  const supabaseConfigured = isSupabaseConfigured();
 
-  let title = bookId;
-  if (isSupabaseConfigured()) {
-    try {
-      const supabase = await createClient();
-      const { data } = await supabase
-        .from('books')
-        .select('title')
-        .eq('id', bookId)
-        .maybeSingle<{ title: string }>();
-      if (data?.title) {
-        title = data.title;
-      }
-    } catch {
-      // Keep bookId fallback
-    }
+  if (!supabaseConfigured) {
+    const previewBook: Book = {
+      id: bookId,
+      title: 'Preview Book',
+      author: 'Unknown',
+      description: null,
+      coverPath: null,
+      format: 'epub',
+      sourceType: 'upload',
+      storagePath: '',
+      fileSizeBytes: 0,
+      status: 'reading',
+      progressPct: 0,
+      lastLocator: null,
+      indexStatus: 'none',
+      indexProgress: 0,
+      totalChunks: 0,
+      lastReadAt: null,
+      createdAt: new Date().toISOString(),
+    };
+
+    return (
+      <ReaderShell
+        book={previewBook}
+        initialDownloadUrl={null}
+        initialJumpLocator={jumpLocator}
+        initialHighlights={[]}
+        initialTags={[]}
+        initialThemePrefs={DEFAULT_THEME_PREFS}
+        supabaseConfigured={false}
+      />
+    );
   }
 
+  const supabase = await createClient();
+  const { data: bookRow } = await supabase
+    .from('books')
+    .select(BOOK_SELECT_COLUMNS)
+    .eq('id', bookId)
+    .maybeSingle<BookRow>();
+
+  if (!bookRow) {
+    notFound();
+  }
+
+  const [{ data: signed }, { data: highlightRows }, { data: tagRows }, { data: settingsRow }] =
+    await Promise.all([
+      supabase.storage.from('books').createSignedUrl(bookRow.storage_path, 600),
+      supabase
+        .from('highlights')
+        .select(HIGHLIGHT_SELECT_COLUMNS)
+        .eq('book_id', bookId)
+        .order('progress_pct', { ascending: true }),
+      supabase.from('tags').select('id, name, color').order('name', { ascending: true }),
+      supabase
+        .from('user_settings')
+        .select('theme_prefs')
+        .maybeSingle<{ theme_prefs: Partial<ThemePrefs> | null }>(),
+    ]);
+
+  const book = mapBookRow(bookRow);
+  const highlights: Highlight[] = (
+    (highlightRows ?? []) as unknown as HighlightRow[]
+  ).map(mapHighlightRow);
+  const tags: Tag[] = (tagRows ?? []) as Tag[];
+  const themePrefs: ThemePrefs = {
+    ...DEFAULT_THEME_PREFS,
+    ...(settingsRow?.theme_prefs ?? {}),
+  };
+
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[var(--bg-canvas)] px-4 py-12">
-      <Card className="w-full max-w-xl border-dashed bg-[var(--bg-elevated)]">
-        <CardContent className="space-y-4 p-8">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-xl bg-[var(--bg-surface)] text-[var(--accent-primary)]">
-              <BookOpenText className="size-5" />
-            </div>
-            <Badge variant="indexing">Milestone 2</Badge>
-          </div>
-          <h1 className="font-serif text-2xl font-semibold text-[var(--ink-primary)]">
-            {t('previewTitle')}
-          </h1>
-          <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-            {t('previewDesc', { title })}
-          </p>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/library">
-              <ArrowLeft className="size-4" />
-              <span>{t('backToLibrary')}</span>
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
-    </div>
+    <ReaderShell
+      book={book}
+      initialDownloadUrl={signed?.signedUrl ?? null}
+      initialJumpLocator={jumpLocator}
+      initialHighlights={highlights}
+      initialTags={tags}
+      initialThemePrefs={themePrefs}
+      supabaseConfigured={true}
+    />
   );
 }
