@@ -176,6 +176,14 @@ export interface ReadingHeatmapDay {
   seconds: number;
 }
 
+export interface ActiveBookStat {
+  id: string;
+  title: string;
+  author: string;
+  progressPct: number;
+  format: BookFormat;
+}
+
 export interface ReadingStats {
   todaySeconds: number;
   weekSeconds: number;
@@ -187,6 +195,7 @@ export interface ReadingStats {
     finished: number;
   };
   highlightCount: number;
+  activeBooks?: ActiveBookStat[];
   heatmap: ReadingHeatmapDay[];
 }
 

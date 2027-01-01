@@ -169,5 +169,14 @@ export const aiCatchUpSchema = z.object({
   currentProgressPct: z.number().min(0).max(1),
 });
 
+export const readingHeartbeatSchema = z.object({
+  bookId: z.string().uuid('bookId must be a valid UUID.'),
+  sessionDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'sessionDate must be formatted as YYYY-MM-DD.'),
+  deltaSeconds: z.number().int().min(1).max(120),
+});
+
+
 
 

@@ -22,6 +22,7 @@ import { ReaderTocPanel } from '@/components/reader/ReaderTocPanel';
 import { ReaderToolbar } from '@/components/reader/ReaderToolbar';
 import { SelectionPopover } from '@/components/reader/SelectionPopover';
 import { Button } from '@/components/ui/button';
+import { useReadingHeartbeat } from '@/hooks/useReadingHeartbeat';
 import type {
   ReaderAdapter,
   ReaderLocationState,
@@ -126,6 +127,12 @@ export function ReaderShell({
   React.useEffect(() => {
     setTheme(themePrefs.theme);
   }, [themePrefs.theme, setTheme]);
+
+  // Visibility- and idle-aware active reading duration heartbeat (FR-STAT-01)
+  useReadingHeartbeat({
+    bookId: book.id,
+    enabled: supabaseConfigured && isReady,
+  });
 
   // Fetch signed download URL client-side if not preloaded
   React.useEffect(() => {

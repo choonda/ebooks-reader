@@ -275,6 +275,8 @@ All RPCs run with `SECURITY INVOKER` so caller RLS applies automatically:
    - Returns `(id, source_type, book_id, book_title, chapter_title, content, locator, similarity)` ordered by similarity descending.
 3. **`search_library_fts(p_query text, p_limit int DEFAULT 30, p_book_id uuid DEFAULT NULL)`**
    - Uses `websearch_to_tsquery('simple', p_query)` plus `ILIKE` fallback for CJK substrings (so Chinese queries match reliably even without spaces) across `book_chunks` and `highlights`.
+4. **`increment_reading_session(p_book_id uuid, p_session_date date, p_delta_seconds integer)`** *(added in `0002_reading_session_heartbeat_rpc.sql`)*
+   - Atomically upserts `(auth.uid(), p_book_id, p_session_date)` incrementing `duration_seconds` by `p_delta_seconds` (`1..120`) and returns the updated daily total.
 
 ---
 

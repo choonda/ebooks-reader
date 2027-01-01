@@ -18,7 +18,7 @@
 | **M1** | Hybrid Book Ingestion (Upload, Gutendex, OPDS, Enrichment & Bookshelf) | `api-contract.md`, `openapi.yaml`, `srs.md` (`FR-ING-*`) | Completed |
 | **M2** | Unified Reader (`foliate-js` + `PDF.js`), PDF Tinting, 3-Panel, Highlights & FTS | `sdd.md`, `ui-ux-wireframes.md`, `ADR-0002` | Completed |
 | **M3** | On-Demand RAG Indexing, Citations, Spoiler-Free AI & Multi-Provider | `api-contract.md`, `ADR-0003`, `ADR-0004`, `ADR-0005` | Completed |
-| **M4** | Reading Analytics Dashboard, 365-Day Heatmap & Responsive Polish | `ui-ux-wireframes.md`, `srs.md` (`FR-STAT-*`) | Not Started |
+| **M4** | Reading Analytics Dashboard, 365-Day Heatmap & Responsive Polish | `ui-ux-wireframes.md`, `srs.md` (`FR-STAT-*`) | Completed |
 | **M5** | QA Verification Suite, Security/RLS Audit & Vercel Deployment Readiness | `test-plan.md`, `test-cases.md`, `runbook.md` | Not Started |
 
 ---
@@ -120,13 +120,13 @@
 ## Milestone 4 (`M4`): Reading Analytics Dashboard, Heatmap & Polish
 
 ### Backend & Frontend
-- [ ] **M4.1** Implement `POST /api/reading-sessions/heartbeat` (atomic daily duration upsert) and `GET /api/stats` (KPI totals + 365-day heatmap).
-- [ ] **M4.2** Wire visibility-aware active reading heartbeat hook (30s interval, 60s idle pause) inside `ReaderShell`.
-- [ ] **M4.3** Build `/stats` page (`ReadingMetricsCards` + interactive 365-day `ReadingHeatmap` with localized tooltips and bookshelf status breakdown).
-- [ ] **M4.4** Polish empty states, loading skeletons, keyboard shortcuts, and mobile/tablet responsive spacing across all pages.
+- [x] **M4.1** Implement `POST /api/reading-sessions/heartbeat` (atomic daily duration upsert) and `GET /api/stats` (KPI totals + 365-day heatmap).
+- [x] **M4.2** Wire visibility-aware active reading heartbeat hook (30s interval, 60s idle pause) inside `ReaderShell`.
+- [x] **M4.3** Build `/stats` page (`ReadingMetricsCards` + interactive 365-day `ReadingHeatmap` with localized tooltips and bookshelf status breakdown).
+- [x] **M4.4** Polish empty states, loading skeletons, keyboard shortcuts, and mobile/tablet responsive spacing across all pages.
 
 ### Tests & Verification
-- [ ] **M4.5** Add integration tests for heartbeat upsert and `/api/stats` aggregation (`TC-STAT-01`, `TC-STAT-02`).
+- [x] **M4.5** Add integration tests for heartbeat upsert and `/api/stats` aggregation (`TC-STAT-01`, `TC-STAT-02`).
 
 **Definition of Done (`M4`):**
 - `npm run typecheck && npm run lint && npm test -- --run && npm run build` pass cleanly.
@@ -157,3 +157,4 @@
 | `2026-12-31` | M1 | Completed M1.1–M1.8: SSRF URL/DNS/redirect validator (`ssrf.ts`), full Books CRUD + signed upload/download URLs + Google Books/Open Library enrichment, Gutendex & OPDS Atom/XML proxies + SSRF-guarded server importer, client-side EPUB metadata/cover extraction (`JSZip`) + `UploadDropzone`, `/library` bookshelf grid (`BookCard`, filters, `MetadataEnrichModal`, delete dialog), `/discover` (`GutendexBrowser` + `OpdsBrowser`), and 13 new unit/API tests (`TC-SEC-01`, `TC-ING-01`..`TC-ING-05`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 25/25, `next build`, and live `localhost:3000` smoke check). |
 | `2027-01-01` | M2 | Completed M2.1–M2.8: `Locator` codec & unified `ReaderAdapter`, `FoliateReaderView` (`foliate-js` client-only dynamic import), `PdfReaderView` (`pdfjs-dist` + `public/pdf.worker.min.mjs` + paper/sepia/dark CSS tinting + scanned-PDF notice), `ReaderShell`/`ReaderToolbar`/`ReaderTocPanel`/`SelectionPopover` (Zero-Chrome ↔ 2P ↔ 3P + `F` shortcut + mobile tap-zones & swipeable Bottom Sheet + 2s debounced/`pagehide` sync), Highlights/Tags/FTS APIs, `/notes` page with click-to-jump + 2.5s amber pulse, and 7 new tests (`TC-RDR-01`, `TC-NOTE-01`, `TC-NOTE-03`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 32/32, `next build` with zero SSR errors, and live `localhost:3000` smoke check). |
 | `2027-01-01` | M3 | Completed M3.1–M3.8: Client semantic chunker & EPUB/PDF extractors (with zero-text scanned PDF detection), Vercel AI SDK multi-provider factory (`gemini`/`openai`/`deepseek`/`openrouter`) + locked 768-dim Gemini embeddings, grounded prompts & `[cite:<id>]` parser, idempotent 20-chunk `/api/books/[bookId]/index` + highlight embedding sync, SSE streaming routes (`/api/ai/chat`, `/explain`, `/summarize`, `/catch-up`, `/conversations/*`) with database-enforced `p_max_progress` spoiler cap, `IndexProgressModal` (pause/resume & 429 backoff), `CitationChip` + `ChatMessageList` + `ReaderAiPanel`, `/chat` global RAG studio, `/settings` multi-provider config, and 7 new tests (`TC-AI-01`..`TC-AI-06`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 39/39, `next build` 27/27 routes, and live `localhost:3000` smoke check). |
+| `2027-01-01` | M4 | Completed M4.1–M4.5: Atomic heartbeat RPC (`0002_reading_session_heartbeat_rpc.sql`, documented in `database-schema.md`), `POST /api/reading-sessions/heartbeat`, `GET /api/stats` + `aggregate.ts`, visibility/idle-aware `useReadingHeartbeat` hook (30s interval, 60s idle pause, `pagehide` flush) wired in `ReaderShell`, `/stats` dashboard (`ReadingMetricsCards` + interactive 365-day `ReadingHeatmap`), loading skeletons & `/` search shortcut polish, and 4 new tests (`TC-STAT-01`, `TC-STAT-02`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 43/43, `next build` 29/29 routes, and live `localhost:3000/stats` smoke check). |
