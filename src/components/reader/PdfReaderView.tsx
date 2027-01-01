@@ -9,6 +9,7 @@ import type {
   ReaderSelectionEvent,
   TocItem,
 } from '@/lib/reader/adapter';
+import { buildPdfDocumentOptions, PDF_WORKER_SRC } from '@/lib/reader/pdf-options';
 import { cn } from '@/lib/utils';
 import type { Highlight, HighlightColor, Locator, ThemePrefs } from '@/types/domain';
 
@@ -16,6 +17,7 @@ interface PdfReaderViewProps {
   downloadUrl: string;
   initialLocator: Locator | null;
   themePrefs: ThemePrefs;
+  zoom?: number;
   highlights: Highlight[];
   onAdapterReady: (adapter: ReaderAdapter) => void;
   onTocReady: (toc: TocItem[]) => void;
@@ -31,8 +33,10 @@ interface PdfPageHandle {
     transform: number[];
   };
   render: (params: {
-    canvasContext: CanvasRenderingContext2D;
+    canvas?: HTMLCanvasElement | null;
+    canvasContext?: CanvasRenderingContext2D;
     viewport: { width: number; height: number; transform: number[] };
+    transform?: number[];
   }) => { promise: Promise<void>; cancel?: () => void };
   getTextContent: () => Promise<{
     items: Array<{
@@ -104,6 +108,10 @@ const PdfPageItem = React.memo(function PdfPageItem({
   onSelection,
 }: PdfPageItemProps) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const activeRenderTaskRef = React.useRef<{
+    promise: Promise<void>;
+    cancel?: () => void;
+  } | null>(null);
   const [pageSize, setPageSize] = React.useState<{ width: number; height: number }>(() => ({
     width: containerWidth,
     height: Math.round(containerWidth * defaultAspectRatio),
@@ -127,10 +135,30 @@ const PdfPageItem = React.memo(function PdfPageItem({
     if (!canvas) return;
 
     let cancelled = false;
-    let activeRenderTask: { promise: Promise<void>; cancel?: () => void } | null = null;
+    let currentRenderTask: { promise: Promise<void>; cancel?: () => void } | null = null;
 
     const renderPage = async () => {
       try {
+        // Wait for any previous render task on this canvas to finish cancelling
+        // before starting a new render (prevents pdfjs-dist v6 #canvasInUse errors).
+        const prevTask = activeRenderTaskRef.current;
+        if (prevTask) {
+          try {
+            prevTask.cancel?.();
+          } catch {
+            // Ignore cancel failures
+          }
+          try {
+            await prevTask.promise;
+          } catch {
+            // Expected RenderingCancelledException
+          }
+          if (activeRenderTaskRef.current === prevTask) {
+            activeRenderTaskRef.current = null;
+          }
+        }
+        if (cancelled) return;
+
         const page = await pdfDoc.getPage(pageNumber);
         if (cancelled) return;
 
@@ -148,12 +176,17 @@ const PdfPageItem = React.memo(function PdfPageItem({
           height: Math.round(viewport.height),
         });
 
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        activeRenderTask = page.render({ canvasContext: ctx, viewport });
-        await activeRenderTask.promise;
+        const renderTask = page.render({
+          canvas,
+          viewport,
+          transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : undefined,
+        });
+        currentRenderTask = renderTask;
+        activeRenderTaskRef.current = renderTask;
+        await renderTask.promise;
+        if (activeRenderTaskRef.current === renderTask) {
+          activeRenderTaskRef.current = null;
+        }
         if (cancelled) return;
 
         const textContent = await page.getTextContent();
@@ -179,8 +212,14 @@ const PdfPageItem = React.memo(function PdfPageItem({
 
         setTextSpans(spans);
         setIsScannedPage(nonEmptyChars === 0);
-      } catch {
-        // Ignore cancelled render task errors during fast scrolling
+      } catch (err) {
+        const errName =
+          err && typeof err === 'object' && 'name' in err
+            ? String((err as { name?: unknown }).name)
+            : '';
+        if (!cancelled && errName !== 'RenderingCancelledException') {
+          console.warn(`[PdfReaderView] Failed to render page ${pageNumber}:`, err);
+        }
       }
     };
 
@@ -189,7 +228,7 @@ const PdfPageItem = React.memo(function PdfPageItem({
     return () => {
       cancelled = true;
       try {
-        activeRenderTask?.cancel?.();
+        currentRenderTask?.cancel?.();
       } catch {
         // Ignore cancel failures
       }
@@ -284,7 +323,9 @@ const PdfPageItem = React.memo(function PdfPageItem({
       {/* Selectable Text Layer Overlay */}
       <div
         onMouseUp={handleTextMouseUp}
-        onTouchEnd={handleTextMouseUp}
+        onTouchEnd={() => {
+          window.setTimeout(handleTextMouseUp, 80);
+        }}
         className="absolute inset-0 select-text overflow-hidden"
       >
         {decoratedSpans.map((span) => (
@@ -326,6 +367,7 @@ export default function PdfReaderView({
   downloadUrl,
   initialLocator,
   themePrefs,
+  zoom = 1,
   highlights,
   onAdapterReady,
   onTocReady,
@@ -415,12 +457,9 @@ export default function PdfReaderView({
     const loadDocument = async () => {
       try {
         const pdfjsLib = await import('pdfjs-dist');
-        pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+        pdfjsLib.GlobalWorkerOptions.workerSrc = PDF_WORKER_SRC;
 
-        const loadingTask = pdfjsLib.getDocument({
-          url: downloadUrl,
-          withCredentials: false,
-        });
+        const loadingTask = pdfjsLib.getDocument(buildPdfDocumentOptions(downloadUrl));
         loadingTaskRef.current = loadingTask as unknown as {
           destroy?: () => Promise<void>;
         };
@@ -667,11 +706,17 @@ export default function PdfReaderView({
     [totalPages]
   );
 
+  const safeZoom = Math.min(2.0, Math.max(0.75, zoom));
+  const renderedWidth = Math.round(containerWidth * safeZoom);
+
   return (
     <div
       ref={wrapperRef}
       data-testid="pdf-scroll-container"
-      className="flex h-full w-full flex-col items-center gap-4 overflow-y-auto px-2 py-4 sm:px-4 sm:py-6"
+      className={cn(
+        'flex h-full w-full flex-col gap-4 overflow-y-auto overscroll-contain px-2 py-4 sm:px-4 sm:py-6',
+        safeZoom > 1 ? 'items-start overflow-x-auto' : 'items-center'
+      )}
     >
       {pdfDoc &&
         pageNumbers.map((pageNumber) => {
@@ -682,7 +727,7 @@ export default function PdfReaderView({
               pdfDoc={pdfDoc}
               pageNumber={pageNumber}
               totalPages={totalPages}
-              containerWidth={containerWidth}
+              containerWidth={renderedWidth}
               defaultAspectRatio={defaultAspectRatio}
               tintClass={tintClass}
               tintAttr={tintAttr}

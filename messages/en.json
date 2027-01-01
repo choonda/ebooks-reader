@@ -104,6 +104,9 @@
       "dropTitle": "Drop a .epub or .pdf file here, or click to browse",
       "dropSubtitle": "DRM-free files up to 100 MB. Title, author, and cover are extracted locally in your browser with zero AI token cost.",
       "selectFile": "Choose File",
+      "pickFromDrive": "Pick from Google Drive",
+      "stagePickingDrive": "Opening Google Drive Picker...",
+      "stageDownloadingDrive": "Downloading ebook from Google Drive...",
       "stageExtracting": "Extracting book metadata & cover...",
       "stageSigning": "Requesting signed cloud upload URL...",
       "stageUploading": "Uploading directly to private Storage...",
@@ -112,7 +115,10 @@
       "errorUnsupported": "Only .epub and .pdf files are supported.",
       "errorTooLarge": "File exceeds the 100 MB maximum limit.",
       "errorGeneric": "Upload failed. Please try again.",
-      "errorUnconfigured": "Supabase is not configured yet. Please populate .env.local first."
+      "errorUnconfigured": "Supabase is not configured yet. Please populate .env.local first.",
+      "errorDriveUnconfigured": "Google Drive Picker is not configured yet. Set NEXT_PUBLIC_GOOGLE_CLIENT_ID and NEXT_PUBLIC_GOOGLE_API_KEY in .env.local and restart.",
+      "errorDriveAuthFailed": "Google Drive authorization failed. Check your OAuth authorized JavaScript origins and retry.",
+      "errorDriveDownloadFailed": "Failed to download the selected file from Google Drive. Please retry."
     },
     "enrich": {
       "title": "Edit & Enrich Book Metadata",
@@ -249,6 +255,8 @@
     "pdfTint": "PDF Tint",
     "pdfTintOn": "PDF Paper Tint: ON",
     "pdfTintOff": "PDF Paper Tint: OFF (Original)",
+    "pdfZoom": "PDF Zoom",
+    "focusMode": "Focus Mode",
     "layoutPure": "Pure",
     "layoutTwoPanel": "2-Panel",
     "layoutThreePanel": "3-Panel",

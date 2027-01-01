@@ -104,6 +104,9 @@
       "dropTitle": "拖拽 .epub 或 .pdf 文件到此处，或点击选择",
       "dropSubtitle": "仅支持无 DRM 文件，单本上限 100 MB；浏览器本地提取书名、作者与封面，上传后零 AI 费用。",
       "selectFile": "选择本地文件",
+      "pickFromDrive": "从 Google Drive 选择",
+      "stagePickingDrive": "正在打开 Google Drive 文件选择器...",
+      "stageDownloadingDrive": "正在从 Google Drive 拉取电子书...",
       "stageExtracting": "正在提取书目与封面信息...",
       "stageSigning": "正在申请云端直传签名链接...",
       "stageUploading": "正在直传至私有云端存储...",
@@ -112,7 +115,10 @@
       "errorUnsupported": "仅支持 .epub 和 .pdf 格式的文件。",
       "errorTooLarge": "文件超过 100 MB 大小限制。",
       "errorGeneric": "上传失败，请稍后重试。",
-      "errorUnconfigured": "Supabase 尚未配置，请先填写 .env.local 后再上传。"
+      "errorUnconfigured": "Supabase 尚未配置，请先填写 .env.local 后再上传。",
+      "errorDriveUnconfigured": "尚未配置 Google Drive Picker。请在 .env.local 中填写 NEXT_PUBLIC_GOOGLE_CLIENT_ID 与 NEXT_PUBLIC_GOOGLE_API_KEY 后重启服务。",
+      "errorDriveAuthFailed": "Google Drive 授权失败或权限不足，请检查 OAuth 来源配置后重试。",
+      "errorDriveDownloadFailed": "从 Google Drive 下载文件失败，请确认文件可访问后重试。"
     },
     "enrich": {
       "title": "编辑与补全书目信息",
@@ -249,6 +255,8 @@
     "pdfTint": "PDF 染色",
     "pdfTintOn": "护眼纸感染色：开",
     "pdfTintOff": "护眼纸感染色：关（原色）",
+    "pdfZoom": "PDF 缩放",
+    "focusMode": "专注阅读",
     "layoutPure": "纯净",
     "layoutTwoPanel": "双栏",
     "layoutThreePanel": "三栏",

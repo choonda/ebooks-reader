@@ -42,6 +42,15 @@ export function SelectionPopover({
   const [noteText, setNoteText] = React.useState('');
   const [selectedTagIds, setSelectedTagIds] = React.useState<string[]>([]);
 
+  const [isCompactViewport, setIsCompactViewport] = React.useState(false);
+
+  React.useEffect(() => {
+    const checkViewport = () => setIsCompactViewport(window.innerWidth < 640);
+    checkViewport();
+    window.addEventListener('resize', checkViewport);
+    return () => window.removeEventListener('resize', checkViewport);
+  }, []);
+
   React.useEffect(() => {
     setShowNoteEditor(false);
     setSelectedColor('amber');
@@ -70,12 +79,21 @@ export function SelectionPopover({
     <div
       role="dialog"
       aria-label="Selection actions"
-      style={{ top: Math.max(60, top), left, width: popoverWidth }}
-      className="fixed z-50 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2 shadow-xl"
+      style={
+        isCompactViewport
+          ? undefined
+          : { top: Math.max(60, top), left, width: popoverWidth }
+      }
+      className={cn(
+        'fixed z-50 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 shadow-xl',
+        isCompactViewport
+          ? 'inset-x-3 bottom-[calc(3.25rem+env(safe-area-inset-bottom))] max-h-[60dvh] overflow-y-auto'
+          : ''
+      )}
     >
       {/* Compact Top Bar: 4 Swatches + Note + AI Quick Actions */}
       <div className="flex items-center justify-between gap-1.5">
-        <div className="flex items-center gap-1.5 px-1">
+        <div className="flex items-center gap-2 px-1 sm:gap-1.5">
           {SWATCHES.map(({ color, bg, label }) => (
             <button
               key={color}
@@ -91,7 +109,7 @@ export function SelectionPopover({
                 }
               }}
               className={cn(
-                'size-5 cursor-pointer rounded-full border-2 transition-transform hover:scale-110',
+                'size-7 cursor-pointer rounded-full border-2 transition-transform hover:scale-110 sm:size-5',
                 selectedColor === color && showNoteEditor
                   ? 'border-[var(--ink-primary)] scale-110'
                   : 'border-white/70'
@@ -101,45 +119,45 @@ export function SelectionPopover({
           ))}
         </div>
 
-        <div className="h-4 w-px bg-[var(--border-subtle)]" />
+        <div className="h-5 w-px bg-[var(--border-subtle)] sm:h-4" />
 
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-1 sm:gap-0.5">
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 px-2 text-xs"
+            className="h-9 px-2.5 text-xs sm:h-7 sm:px-2"
             onClick={() => setShowNoteEditor((prev) => !prev)}
           >
-            <MessageSquarePlus className="size-3.5" />
+            <MessageSquarePlus className="size-4 sm:size-3.5" />
           </Button>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             title={t('selectionAiExplain')}
-            className="h-7 px-2 text-xs"
+            className="h-9 px-2.5 text-xs sm:h-7 sm:px-2"
             onClick={() => onQuickAiAction('explain', selection.text)}
           >
-            <Sparkles className="size-3.5 text-[var(--accent-primary)]" />
+            <Sparkles className="size-4 text-[var(--accent-primary)] sm:size-3.5" />
           </Button>
           <Button
             type="button"
             variant="ghost"
             size="sm"
             title={t('selectionAiTranslate')}
-            className="h-7 px-2 text-xs"
+            className="h-9 px-2.5 text-xs sm:h-7 sm:px-2"
             onClick={() => onQuickAiAction('translate', selection.text)}
           >
-            <Languages className="size-3.5" />
+            <Languages className="size-4 sm:size-3.5" />
           </Button>
           <button
             type="button"
             onClick={onDismiss}
             aria-label="Close"
-            className="cursor-pointer rounded p-1 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+            className="cursor-pointer rounded p-2 text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] sm:p-1"
           >
-            <X className="size-3.5" />
+            <X className="size-4 sm:size-3.5" />
           </button>
         </div>
       </div>
@@ -152,7 +170,7 @@ export function SelectionPopover({
             value={noteText}
             onChange={(e) => setNoteText(e.target.value)}
             placeholder={t('selectionNotePlaceholder')}
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-xs text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-base text-[var(--ink-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] sm:text-xs"
           />
 
           {tags.length > 0 && (

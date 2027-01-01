@@ -370,14 +370,14 @@ export function ReaderAiPanel({
           onChange={(e) => setInput(e.target.value)}
           placeholder={t('inputPlaceholder')}
           disabled={isStreaming}
-          className="h-9 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-xs text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+          className="h-10 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 text-base text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] sm:h-9 sm:text-xs"
         />
         <Button
           type="submit"
           size="icon"
           disabled={isStreaming || !input.trim()}
           aria-label={t('send')}
-          className="size-9 shrink-0"
+          className="size-10 shrink-0 sm:size-9"
         >
           {isStreaming ? (
             <Loader2 className="size-4 animate-spin" />

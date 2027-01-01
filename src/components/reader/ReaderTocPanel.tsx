@@ -43,7 +43,7 @@ function TocTree({
           <button
             type="button"
             onClick={() => onSelect(item)}
-            className="w-full cursor-pointer rounded-md px-2.5 py-1.5 text-left text-xs leading-snug text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--accent-primary)]"
+            className="w-full cursor-pointer rounded-md px-2.5 py-2.5 text-left text-sm leading-snug text-[var(--ink-primary)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--accent-primary)] lg:py-1.5 lg:text-xs"
           >
             <span className="line-clamp-2">{item.label}</span>
           </button>
@@ -82,7 +82,7 @@ export function ReaderTocPanel({
           type="button"
           onClick={() => onTabChange('toc')}
           className={cn(
-            'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors',
+            'inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors lg:min-h-0',
             activeTab === 'toc'
               ? 'bg-[var(--bg-elevated)] text-[var(--accent-primary)] shadow-xs'
               : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -95,7 +95,7 @@ export function ReaderTocPanel({
           type="button"
           onClick={() => onTabChange('notes')}
           className={cn(
-            'inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors',
+            'inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-colors lg:min-h-0',
             activeTab === 'notes'
               ? 'bg-[var(--bg-elevated)] text-[var(--accent-primary)] shadow-xs'
               : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'

@@ -100,6 +100,7 @@ export default function FoliateReaderView({
   const viewRef = React.useRef<FoliateViewElement | null>(null);
   const highlightsRef = React.useRef<Highlight[]>(highlights);
   const themePrefsRef = React.useRef<ThemePrefs>(themePrefs);
+  const flowModeRef = React.useRef<'paginated' | 'scrolled'>(flowMode);
   const latestLocationRef = React.useRef<{ progressPct: number; chapterTitle: string }>({
     progressPct: 0,
     chapterTitle: '',
@@ -110,6 +111,7 @@ export default function FoliateReaderView({
 
   highlightsRef.current = highlights;
   themePrefsRef.current = themePrefs;
+  flowModeRef.current = flowMode;
 
   const syncHighlightsToView = React.useCallback((nextHighlights: Highlight[]) => {
     const view = viewRef.current;
@@ -156,9 +158,10 @@ export default function FoliateReaderView({
     if (!view?.renderer) return;
     view.renderer.setAttribute('flow', flowMode);
     if (flowMode === 'paginated') {
+      const isCompact = typeof window !== 'undefined' && window.innerWidth < 640;
       view.renderer.setAttribute('max-column-count', '1');
       view.renderer.setAttribute('max-inline-size', '720px');
-      view.renderer.setAttribute('gap', '6%');
+      view.renderer.setAttribute('gap', isCompact ? '4%' : '6%');
     } else {
       view.renderer.setAttribute('max-inline-size', '740px');
     }
@@ -306,8 +309,57 @@ export default function FoliateReaderView({
           doc.addEventListener('mouseup', () => {
             window.setTimeout(emitSelection, 20);
           });
-          doc.addEventListener('touchend', () => {
-            window.setTimeout(emitSelection, 60);
+
+          let touchStartX: number | null = null;
+          let touchStartY: number | null = null;
+          let touchHadSelection = false;
+
+          doc.addEventListener(
+            'touchstart',
+            (te) => {
+              if (te.touches.length !== 1) {
+                touchStartX = null;
+                touchStartY = null;
+                return;
+              }
+              const sel = doc.getSelection();
+              touchHadSelection = Boolean(sel && !sel.isCollapsed);
+              touchStartX = te.touches[0].clientX;
+              touchStartY = te.touches[0].clientY;
+            },
+            { passive: true }
+          );
+
+          doc.addEventListener('touchend', (te) => {
+            const startX = touchStartX;
+            const startY = touchStartY;
+            touchStartX = null;
+            touchStartY = null;
+
+            const sel = doc.getSelection();
+            const hasSelectionNow = Boolean(sel && !sel.isCollapsed);
+
+            if (
+              flowModeRef.current === 'paginated' &&
+              startX !== null &&
+              startY !== null &&
+              !touchHadSelection &&
+              !hasSelectionNow &&
+              te.changedTouches.length === 1
+            ) {
+              const dx = te.changedTouches[0].clientX - startX;
+              const dy = te.changedTouches[0].clientY - startY;
+              if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                if (dx < 0) {
+                  void view.next();
+                } else {
+                  void view.prev();
+                }
+                return;
+              }
+            }
+
+            window.setTimeout(emitSelection, 80);
           });
         });
 

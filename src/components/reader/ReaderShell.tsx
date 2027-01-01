@@ -101,6 +101,7 @@ export function ReaderShell({
   const [flowMode, setFlowMode] = React.useState<'paginated' | 'scrolled'>(
     'paginated'
   );
+  const [pdfZoom, setPdfZoom] = React.useState<number>(1);
 
   const [toc, setToc] = React.useState<TocItem[]>([]);
   const [leftTab, setLeftTab] = React.useState<'toc' | 'notes'>('toc');
@@ -404,8 +405,11 @@ export function ReaderShell({
           progressPct={progressPct}
           themePrefs={themePrefs}
           flowMode={flowMode}
+          pdfZoom={pdfZoom}
           onUpdateThemePrefs={handleUpdateThemePrefs}
           onChangeFlowMode={setFlowMode}
+          onChangePdfZoom={setPdfZoom}
+          onEnterPureMode={() => handleUpdateThemePrefs({ layoutMode: 'pure' })}
           onOpenMobileSheet={(tab) => {
             setMobileSheetTab(tab);
             setMobileSheetOpen(true);
@@ -415,7 +419,7 @@ export function ReaderShell({
 
       {/* Floating Exit-Pure Pill */}
       {isPureMode && (
-        <div className="fixed top-3 right-3 z-40">
+        <div className="fixed top-[calc(0.75rem+env(safe-area-inset-top))] right-3 z-40">
           <Button
             type="button"
             size="sm"
@@ -514,6 +518,7 @@ export function ReaderShell({
                   downloadUrl={downloadUrl}
                   initialLocator={initialLocator}
                   themePrefs={themePrefs}
+                  zoom={pdfZoom}
                   highlights={highlights}
                   onAdapterReady={handleAdapterReady}
                   onTocReady={setToc}
@@ -523,20 +528,26 @@ export function ReaderShell({
                 />
               )}
 
-              {/* Mobile / Tablet Tap-Zone Pagination (< 1024px) — EPUB only so vertical PDF scrolling stays smooth */}
-              {book.format === 'epub' && (
+              {/* Mobile / Tablet Tap-Zone Pagination (< 1024px) — paginated EPUB only so scrolling stays smooth */}
+              {book.format === 'epub' && flowMode === 'paginated' && (
                 <>
                   <button
                     type="button"
                     aria-label={t('prevPage')}
                     onClick={() => void adapterRef.current?.prev()}
-                    className="fixed top-16 bottom-12 left-0 z-20 w-[18%] cursor-pointer bg-transparent lg:hidden"
+                    className={cn(
+                      'fixed left-0 z-20 w-[14%] cursor-pointer bg-transparent active:bg-[var(--ink-primary)]/5 lg:hidden',
+                      isPureMode ? 'top-0 bottom-0' : 'top-14 bottom-12'
+                    )}
                   />
                   <button
                     type="button"
                     aria-label={t('nextPage')}
                     onClick={() => void adapterRef.current?.next()}
-                    className="fixed top-16 right-0 bottom-12 z-20 w-[18%] cursor-pointer bg-transparent lg:hidden"
+                    className={cn(
+                      'fixed right-0 z-20 w-[14%] cursor-pointer bg-transparent active:bg-[var(--ink-primary)]/5 lg:hidden',
+                      isPureMode ? 'top-0 bottom-0' : 'top-14 bottom-12'
+                    )}
                   />
                 </>
               )}
@@ -563,15 +574,15 @@ export function ReaderShell({
 
           {/* Subtle Bottom Progress Footer (Hidden in Pure Mode) */}
           {!isPureMode && (
-            <footer className="flex h-9 shrink-0 items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-4 text-xs text-[var(--ink-secondary)]">
+            <footer className="flex min-h-10 shrink-0 items-center justify-between border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-2 pb-[env(safe-area-inset-bottom)] text-xs text-[var(--ink-secondary)] sm:min-h-9 sm:px-4">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 text-xs"
+                className="h-9 px-2.5 text-xs sm:h-7 sm:px-2"
                 onClick={() => void adapterRef.current?.prev()}
               >
-                <ChevronLeft className="size-3.5" />
+                <ChevronLeft className="size-4 sm:size-3.5" />
                 <span>{t('prevPage')}</span>
               </Button>
 
@@ -583,11 +594,11 @@ export function ReaderShell({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 text-xs"
+                className="h-9 px-2.5 text-xs sm:h-7 sm:px-2"
                 onClick={() => void adapterRef.current?.next()}
               >
                 <span>{t('nextPage')}</span>
-                <ChevronRight className="size-3.5" />
+                <ChevronRight className="size-4 sm:size-3.5" />
               </Button>
             </footer>
           )}
@@ -645,10 +656,10 @@ export function ReaderShell({
               }
               touchStartYRef.current = null;
             }}
-            className="flex h-[72dvh] w-full flex-col rounded-t-2xl border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-2xl"
+            className="mx-auto flex h-[76dvh] w-full max-w-2xl flex-col rounded-t-2xl border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] pb-[env(safe-area-inset-bottom)] shadow-2xl sm:border-x"
           >
             {/* Drag Handle & Header */}
-            <div className="flex flex-col items-center border-b border-[var(--border-subtle)] px-4 pt-2 pb-3">
+            <div className="flex touch-none flex-col items-center border-b border-[var(--border-subtle)] px-4 pt-2.5 pb-3">
               <div className="mb-2 h-1.5 w-10 rounded-full bg-[var(--border-subtle)]" />
               <div className="flex w-full items-center justify-between">
                 <div className="flex items-center gap-1 rounded-lg bg-[var(--bg-elevated)] p-0.5">
