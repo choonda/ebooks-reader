@@ -116,14 +116,14 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/ai/provider', () => ({
   resolveUserAiConfig: vi.fn(async () => ({
     provider: 'gemini',
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.5-flash-lite',
     customBaseUrl: null,
     locale: 'en',
   })),
   createChatModel: vi.fn(() => ({
     model: { mock: true },
     provider: 'gemini',
-    modelId: 'gemini-2.5-flash',
+    modelId: 'gemini-3.5-flash-lite',
   })),
 }));
 

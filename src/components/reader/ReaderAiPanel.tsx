@@ -126,6 +126,7 @@ export function ReaderAiPanel({
       ]);
 
       try {
+        let receivedText = false;
         await streamAiSse(endpoint, payload, {
           onCitations: ({ conversationId: nextConvId, citations }) => {
             if (nextConvId) {
@@ -138,6 +139,7 @@ export function ReaderAiPanel({
             );
           },
           onDelta: (delta) => {
+            if (delta) receivedText = true;
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantMsgId
@@ -148,11 +150,17 @@ export function ReaderAiPanel({
           },
           onError: ({ message }) => {
             setErrorMessage(message);
+            if (!receivedText) {
+              setMessages((prev) => prev.filter((m) => m.id !== assistantMsgId));
+            }
           },
         });
       } catch (err) {
         setErrorMessage(
           err instanceof Error ? err.message : 'AI request failed.'
+        );
+        setMessages((prev) =>
+          prev.filter((m) => m.id !== assistantMsgId || m.content.trim().length > 0)
         );
       } finally {
         setIsStreaming(false);

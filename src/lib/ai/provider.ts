@@ -7,14 +7,14 @@ import { DEFAULT_LOCALE, normalizeLocale } from '@/lib/i18n/config';
 import type { AiProvider, Locale } from '@/types/domain';
 
 export const DEFAULT_CHAT_MODELS: Record<AiProvider, string> = {
-  gemini: 'gemini-2.5-flash',
+  gemini: 'gemini-3.5-flash-lite',
   openai: 'gpt-4o-mini',
   deepseek: 'deepseek-chat',
   openrouter: 'google/gemini-2.5-flash',
 };
 
 export const SUGGESTED_MODELS_BY_PROVIDER: Record<AiProvider, string[]> = {
-  gemini: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
+  gemini: ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-pro'],
   openai: ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini'],
   deepseek: ['deepseek-chat', 'deepseek-reasoner'],
   openrouter: [
@@ -184,9 +184,16 @@ export async function resolveUserAiConfig(
     }>();
 
   const provider: AiProvider = data?.ai_provider ?? 'gemini';
+  const rawModel = data?.ai_model?.trim();
+  const normalizedModel =
+    provider === 'gemini' &&
+    (!rawModel || rawModel === 'gemini-2.5-flash' || rawModel === 'gemini-2.0-flash')
+      ? DEFAULT_CHAT_MODELS.gemini
+      : rawModel || DEFAULT_CHAT_MODELS[provider];
+
   return {
     provider,
-    model: data?.ai_model?.trim() || DEFAULT_CHAT_MODELS[provider],
+    model: normalizedModel,
     customBaseUrl: data?.custom_base_url ?? null,
     locale: normalizeLocale(data?.locale ?? DEFAULT_LOCALE),
   };

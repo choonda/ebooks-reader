@@ -1,7 +1,7 @@
 import { AppError } from '@/lib/api/errors';
 import type { DiscoverItem } from '@/types/domain';
 
-const GUTENDEX_API_BASE = 'https://gutendex.com/books';
+const GUTENDEX_API_BASE = 'https://gutendex.com/books/';
 
 interface GutendexAuthor {
   name?: string;
@@ -117,7 +117,7 @@ export async function searchGutendex(
   }
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15_000);
+  const timer = setTimeout(() => controller.abort(), 25_000);
 
   try {
     const res = await fetchFn(url.toString(), {
@@ -149,6 +149,13 @@ export async function searchGutendex(
     return normalizeGutendexResponse(data, page);
   } catch (err) {
     if (err instanceof AppError) throw err;
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new AppError(
+        'UPSTREAM_ERROR',
+        'Gutendex request timed out (>25s). Public Gutenberg servers can be slow—please retry or try a shorter English keyword (e.g. "alice", "pride").',
+        504
+      );
+    }
     throw new AppError(
       'UPSTREAM_ERROR',
       err instanceof Error ? err.message : 'Failed to query Gutendex catalog.',

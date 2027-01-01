@@ -147,7 +147,7 @@ export async function POST(request: NextRequest) {
     return createAiSseResponse({
       conversationId,
       citations,
-      textStream: result.textStream,
+      fullStream: result.fullStream,
       getUsage: async () => {
         const u = (await result.usage) as UsageLike;
         return {

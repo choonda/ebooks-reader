@@ -3,7 +3,13 @@ import type { CitationItem } from '@/types/domain';
 export interface SseStreamOptions {
   conversationId?: string | null;
   citations: CitationItem[];
-  textStream: AsyncIterable<string>;
+  textStream?: AsyncIterable<string>;
+  fullStream?: AsyncIterable<{
+    type: string;
+    text?: string;
+    textDelta?: string;
+    error?: unknown;
+  }>;
   getUsage?: () => Promise<{ promptTokens?: number; completionTokens?: number }>;
   onComplete?: (fullText: string) => Promise<{ messageId?: string } | void>;
 }
@@ -14,19 +20,30 @@ function encodeSseEvent(event: string, data: unknown): Uint8Array {
 
 function classifyStreamError(err: unknown): { code: string; message: string } {
   if (err && typeof err === 'object') {
-    const rec = err as { statusCode?: number; status?: number; code?: string; message?: string };
+    const rec = err as {
+      statusCode?: number;
+      status?: number;
+      code?: string;
+      message?: string;
+      data?: { error?: { message?: string } };
+      responseBody?: string;
+    };
     if (rec.statusCode === 429 || rec.status === 429 || rec.code === 'UPSTREAM_RATE_LIMIT') {
       return {
         code: 'UPSTREAM_RATE_LIMIT',
-        message: 'AI provider rate limit exceeded. Please retry shortly.',
+        message: 'AI provider rate limit exceeded (429). Please retry shortly.',
       };
     }
-    if (rec.code && rec.message) {
-      return { code: rec.code, message: rec.message };
+    const detail = rec.data?.error?.message || rec.message;
+    if (rec.code && detail) {
+      return { code: rec.code, message: detail };
     }
-    if (rec.message) {
-      return { code: 'UPSTREAM_ERROR', message: rec.message };
+    if (detail) {
+      return { code: 'UPSTREAM_ERROR', message: detail };
     }
+  }
+  if (typeof err === 'string' && err.trim()) {
+    return { code: 'UPSTREAM_ERROR', message: err.trim() };
   }
   return {
     code: 'UPSTREAM_ERROR',
@@ -35,11 +52,13 @@ function classifyStreamError(err: unknown): { code: string; message: string } {
 }
 
 /**
- * Wraps a Vercel AI SDK textStream into the documented ebooks-reader SSE protocol:
+ * Wraps a Vercel AI SDK stream (`fullStream` preferred so upstream errors are
+ * never swallowed silently, or `textStream` for backward compatibility) into
+ * the documented ebooks-reader SSE protocol:
  * - event: citations
  * - event: delta
  * - event: done
- * - event: error (mid-stream failure)
+ * - event: error (mid-stream failure or empty response)
  */
 export function createAiSseResponse(options: SseStreamOptions): Response {
   const stream = new ReadableStream<Uint8Array>({
@@ -53,10 +72,35 @@ export function createAiSseResponse(options: SseStreamOptions): Response {
           })
         );
 
-        for await (const delta of options.textStream) {
-          if (!delta) continue;
-          fullText += delta;
-          controller.enqueue(encodeSseEvent('delta', { text: delta }));
+        if (options.fullStream) {
+          for await (const part of options.fullStream) {
+            if (part.type === 'error') {
+              throw part.error ?? new Error('AI provider returned a stream error.');
+            }
+            if (part.type === 'text-delta') {
+              const delta = part.text ?? part.textDelta ?? '';
+              if (!delta) continue;
+              fullText += delta;
+              controller.enqueue(encodeSseEvent('delta', { text: delta }));
+            }
+          }
+        } else if (options.textStream) {
+          for await (const delta of options.textStream) {
+            if (!delta) continue;
+            fullText += delta;
+            controller.enqueue(encodeSseEvent('delta', { text: delta }));
+          }
+        }
+
+        if (fullText.trim().length === 0) {
+          controller.enqueue(
+            encodeSseEvent('error', {
+              code: 'EMPTY_RESPONSE',
+              message:
+                'AI returned an empty response. Please check your AI API key, model name, and quota in Settings.',
+            })
+          );
+          return;
         }
 
         const completed = options.onComplete ? await options.onComplete(fullText) : undefined;

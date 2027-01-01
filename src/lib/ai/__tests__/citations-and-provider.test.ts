@@ -65,7 +65,7 @@ describe('Citation parser & AI multi-provider factory (TC-AI-04, TC-AI-06)', () 
     };
 
     expect(createChatModel({ provider: 'gemini', env: fullEnv }).modelId).toBe(
-      'gemini-2.5-flash'
+      'gemini-3.5-flash-lite'
     );
     expect(createChatModel({ provider: 'openai', env: fullEnv }).modelId).toBe(
       'gpt-4o-mini'

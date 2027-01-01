@@ -48,7 +48,10 @@ export default async function SettingsPage() {
       ...(row?.theme_prefs ?? {}),
     },
     aiProvider: row?.ai_provider ?? 'gemini',
-    aiModel: row?.ai_model ?? 'gemini-2.5-flash',
+    aiModel:
+      !row?.ai_model || row.ai_model === 'gemini-2.5-flash'
+        ? 'gemini-3.5-flash-lite'
+        : row.ai_model,
     customBaseUrl: row?.custom_base_url ?? null,
     availableProviders,
   };

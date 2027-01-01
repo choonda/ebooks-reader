@@ -106,6 +106,25 @@ describe('AI prompts, SSE framing, embeddings & cross-library retrieval', () => 
     const errText = await errRes.text();
     expect(errText).toContain('event: error');
     expect(errText).toContain('UPSTREAM_RATE_LIMIT');
+
+    const fullStreamErrRes = createAiSseResponse({
+      citations: [],
+      fullStream: (async function* () {
+        yield { type: 'error', error: new Error('Invalid API key') };
+      })(),
+    });
+    const fullStreamErrText = await fullStreamErrRes.text();
+    expect(fullStreamErrText).toContain('event: error');
+    expect(fullStreamErrText).toContain('Invalid API key');
+
+    const emptyRes = createAiSseResponse({
+      citations: [],
+      fullStream: (async function* () {
+        yield { type: 'finish' };
+      })(),
+    });
+    const emptyText = await emptyRes.text();
+    expect(emptyText).toContain('EMPTY_RESPONSE');
   });
 
   it('generates 768-dim embeddings and retrieves cross-library knowledge', async () => {

@@ -523,19 +523,23 @@ export function ReaderShell({
                 />
               )}
 
-              {/* Mobile / Tablet Tap-Zone Pagination (< 1024px) */}
-              <button
-                type="button"
-                aria-label={t('prevPage')}
-                onClick={() => void adapterRef.current?.prev()}
-                className="fixed top-16 bottom-12 left-0 z-20 w-[18%] cursor-pointer bg-transparent lg:hidden"
-              />
-              <button
-                type="button"
-                aria-label={t('nextPage')}
-                onClick={() => void adapterRef.current?.next()}
-                className="fixed top-16 right-0 bottom-12 z-20 w-[18%] cursor-pointer bg-transparent lg:hidden"
-              />
+              {/* Mobile / Tablet Tap-Zone Pagination (< 1024px) — EPUB only so vertical PDF scrolling stays smooth */}
+              {book.format === 'epub' && (
+                <>
+                  <button
+                    type="button"
+                    aria-label={t('prevPage')}
+                    onClick={() => void adapterRef.current?.prev()}
+                    className="fixed top-16 bottom-12 left-0 z-20 w-[18%] cursor-pointer bg-transparent lg:hidden"
+                  />
+                  <button
+                    type="button"
+                    aria-label={t('nextPage')}
+                    onClick={() => void adapterRef.current?.next()}
+                    className="fixed top-16 right-0 bottom-12 z-20 w-[18%] cursor-pointer bg-transparent lg:hidden"
+                  />
+                </>
+              )}
 
               {/* Desktop Subtle Edge Pagination Buttons */}
               <button
