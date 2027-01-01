@@ -29,7 +29,7 @@
     "subtitle": "当前处于本地只读预览模式。配置以下环境变量后即可启用登录、云端书架同步与 AI 伴读能力：",
     "supabaseStatus": "Supabase（Auth / PostgreSQL / pgvector / Storage）",
     "geminiStatus": "Google Gemini API（默认问答与 768 维向量索引）",
-    "allowlistStatus": "ALLOWED_EMAILS（V1 私有邮箱白名单）",
+    "allowlistStatus": "ALLOWED_EMAILS（可选邮箱白名单；留空即开放公开注册登录）",
     "configured": "已配置",
     "missing": "待配置",
     "stepCopy": "1. 复制 .env.example 为 .env.local 并填写密钥。",
@@ -40,7 +40,9 @@
   },
   "auth": {
     "title": "进入私人书房",
-    "subtitle": "仅允许白名单邮箱登录，数据经 PostgreSQL RLS 严格隔离。",
+    "subtitle": "使用 Google 或邮箱登录即可拥有独立的云端书架，所有数据经 PostgreSQL RLS 严格隔离。",
+    "continueWithGoogle": "使用 Google 账号继续",
+    "orDivider": "或",
     "emailLabel": "电子邮箱",
     "emailPlaceholder": "you@example.com",
     "passwordLabel": "密码",
@@ -56,7 +58,7 @@
     "errorUnconfigured": "Supabase 尚未配置，请先在 .env.local 中填写环境变量。",
     "errorAuthFailed": "认证失败，请检查邮箱、密码或重新请求魔法链接。",
     "errorGeneric": "登录遇到问题，请稍后重试。",
-    "securityNote": "隐私保护 · RLS 全表隔离 · 零客户端密钥泄露"
+    "securityNote": "账户数据独立隔离 · RLS 全表保护 · 零客户端密钥泄露"
   },
   "library": {
     "title": "我的书架",

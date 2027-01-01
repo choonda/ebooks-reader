@@ -29,7 +29,7 @@
     "subtitle": "Running in local preview mode. Configure the environment variables below to enable allowlisted login, cloud bookshelf sync, and AI co-reading:",
     "supabaseStatus": "Supabase (Auth / PostgreSQL / pgvector / Storage)",
     "geminiStatus": "Google Gemini API (Default chat & 768-dim vector embeddings)",
-    "allowlistStatus": "ALLOWED_EMAILS (V1 private email allowlist)",
+    "allowlistStatus": "ALLOWED_EMAILS (Optional email allowlist; leave blank for public access)",
     "configured": "Configured",
     "missing": "Missing",
     "stepCopy": "1. Copy .env.example to .env.local and fill in your credentials.",
@@ -40,7 +40,9 @@
   },
   "auth": {
     "title": "Enter Your Reading Room",
-    "subtitle": "Allowlisted email access only. Every record is isolated via PostgreSQL Row-Level Security.",
+    "subtitle": "Sign in with Google or email to access your own private cloud bookshelf, isolated with PostgreSQL Row-Level Security.",
+    "continueWithGoogle": "Continue with Google",
+    "orDivider": "or",
     "emailLabel": "Email Address",
     "emailPlaceholder": "you@example.com",
     "passwordLabel": "Password",
@@ -56,7 +58,7 @@
     "errorUnconfigured": "Supabase is not configured yet. Please populate .env.local first.",
     "errorAuthFailed": "Authentication failed. Please check your credentials or request a new link.",
     "errorGeneric": "Unable to sign in right now. Please try again.",
-    "securityNote": "Private by Design · Universal RLS · Zero Client Secret Exposure"
+    "securityNote": "Per-User Isolation · Universal RLS · Zero Client Secret Exposure"
   },
   "library": {
     "title": "Bookshelf",

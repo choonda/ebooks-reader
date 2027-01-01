@@ -14,8 +14,7 @@ export function SetupBanner({ readiness }: SetupBannerProps) {
   const t = useTranslations('setupBanner');
   const [dismissed, setDismissed] = React.useState(false);
 
-  const isFullyConfigured =
-    readiness.supabase && readiness.gemini && readiness.allowlist;
+  const isFullyConfigured = readiness.supabase && readiness.gemini;
 
   if (isFullyConfigured || dismissed) {
     return null;
