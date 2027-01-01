@@ -1,0 +1,29 @@
+{
+  "count": 2,
+  "next": null,
+  "previous": null,
+  "results": [
+    {
+      "id": 1342,
+      "title": "Pride and Prejudice",
+      "authors": [{ "name": "Austen, Jane", "birth_year": 1775, "death_year": 1817 }],
+      "subjects": ["England -- Social life and customs -- Fiction", "Love stories"],
+      "languages": ["en"],
+      "formats": {
+        "application/epub+zip": "https://www.gutenberg.org/ebooks/1342.epub3.images",
+        "image/jpeg": "https://www.gutenberg.org/cache/epub/1342/pg1342.cover.medium.jpg"
+      }
+    },
+    {
+      "id": 2680,
+      "title": "Meditations",
+      "authors": [{ "name": "Marcus Aurelius, Emperor of Rome" }],
+      "subjects": ["Stoics", "Ethics"],
+      "languages": ["en"],
+      "formats": {
+        "application/epub+zip": "https://www.gutenberg.org/ebooks/2680.epub3.images",
+        "image/jpeg": "https://www.gutenberg.org/cache/epub/2680/pg2680.cover.medium.jpg"
+      }
+    }
+  ]
+}

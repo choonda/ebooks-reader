@@ -1,0 +1,20 @@
+{
+  "kind": "books#volumes",
+  "totalItems": 1,
+  "items": [
+    {
+      "id": "deep-work-fixture",
+      "volumeInfo": {
+        "title": "Deep Work",
+        "authors": ["Cal Newport"],
+        "description": "Rules for focused success in a distracted world.",
+        "imageLinks": {
+          "thumbnail": "https://books.google.com/books/content?id=deep-work-fixture"
+        },
+        "industryIdentifiers": [
+          { "type": "ISBN_13", "identifier": "9781455586691" }
+        ]
+      }
+    }
+  ]
+}

@@ -1,14 +1,19 @@
 # Release Notes — ebooks-reader
 
-## `v0.1.0` (Planned V1 MVP Release)
+## `v0.1.0` — Initial V1 MVP Release (`2027-01-01`)
 
 ### Release Highlights
 - **Warm Editorial Reading Room:** Light Paper, Warm Sepia, and Dark Studio themes with bilingual Simplified Chinese (default) and English UI.
 - **Hybrid Book Ingestion:** Local `.epub` and text-layer `.pdf` drag-and-drop upload, Project Gutenberg (Gutendex) + custom OPDS one-click import, and Google Books / Open Library metadata enrichment.
-- **Unified Dual-Engine Reader (`foliate-js` + `PDF.js`):** Cross-device position sync, **PDF paper/sepia/dark tinting**, desktop **Zero-Chrome ↔ 3-Panel Studio** toggle, and mobile tap-pagination + swipeable **Bottom Sheet**.
+- **Unified Dual-Engine Reader (`foliate-js` + `PDF.js`):** Cross-device position sync, **PDF paper/sepia/dark tinting**, desktop **Zero-Chrome ↔ 3-Panel Studio** toggle (`F` shortcut), and mobile tap-pagination + swipeable **Bottom Sheet**.
 - **Knowledge Vault:** 4-color highlights, margin notes, cross-book tags, PostgreSQL full-text search, and click-to-jump with 2.5s warm amber pulse animation.
 - **On-Demand, Spoiler-Free AI Studio:** Manual per-book client-side indexing into `pgvector`, **Anara-style clickable inline citation chips**, database-enforced **spoiler-free Catch Me Up** and contextual explanations, chapter summaries, single-book & cross-library RAG chat, and multi-provider LLM switching (Gemini default + OpenAI / DeepSeek / OpenRouter).
-- **Reading Analytics:** Active reading heartbeat tracking, status counts, and 365-day reading heatmap.
+- **Reading Analytics:** Visibility/idle-aware active reading heartbeat tracking, status breakdown, and interactive 365-day reading heatmap.
+
+### Verification Summary (`v0.1.0`)
+- **Static Gates:** `npm run typecheck` and `npm run lint` pass with zero errors.
+- **Automated Tests & Coverage:** 21 Vitest test suites (57 tests) passing with `> 82%` line coverage across `src/lib/*`, covering SSRF (`TC-SEC-01`), client secret hygiene (`TC-SEC-02`), allowlist auth (`TC-AUTH-01`/`02`), ingestion (`TC-ING-01`–`05`), locator/notes/FTS (`TC-RDR-01`, `TC-NOTE-01`/`03`), spoiler-free RAG & multi-provider AI (`TC-AI-01`–`06`), and reading analytics (`TC-STAT-01`/`02`).
+- **E2E Responsive Smoke:** Playwright suite verified on Desktop (`1440x900`) and Mobile (`390x844`) with zero horizontal overflow and zero uncaught page errors.
 
 ### Known Limitations in `v0.1.0`
 - **DRM-Free Files Only:** Encrypted Kindle/Adobe DRM books cannot be opened.

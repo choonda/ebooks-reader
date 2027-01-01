@@ -33,24 +33,35 @@ A cloud-synced, warm-editorial personal ebook knowledge base and AI co-reading w
 ## Quick Start
 
 ```bash
-# 1. Install dependencies (after Milestone 0 scaffolding)
+# 1. Install dependencies
 npm install
 
 # 2. Configure environment variables
 cp .env.example .env.local
-# Edit .env.local with your Supabase URL, keys, ALLOWED_EMAILS, and GOOGLE_GENERATIVE_AI_API_KEY
+# Edit .env.local with your Supabase URL, anon key, ALLOWED_EMAILS, and GOOGLE_GENERATIVE_AI_API_KEY
 
-# 3. Apply Supabase SQL migration (via Supabase SQL Editor or Supabase CLI)
-# Run: supabase/migrations/0001_initial_schema.sql
+# 3. Apply Supabase SQL migrations (via Supabase SQL Editor or Supabase CLI)
+# Run in order:
+#   1) supabase/migrations/0001_initial_schema.sql
+#   2) supabase/migrations/0002_reading_session_heartbeat_rpc.sql
 
-# 4. Run development server
+# 4. Run development server (renders localized SetupBanner even before keys are populated)
 npm run dev
 
-# 5. Run typecheck, unit tests, and production build
+# 5. Run full verification suite (typecheck, lint, unit/API tests with coverage, build, Playwright E2E)
 npm run typecheck
-npm test
+npm run lint
+npm test -- --run --coverage
 npm run build
+npm run test:e2e
 ```
+
+## Deploying to Vercel + Supabase
+
+1. Create a free [Supabase](https://supabase.com/) project and run both SQL migrations under `supabase/migrations/` (`0001_initial_schema.sql` then `0002_reading_session_heartbeat_rpc.sql`) in the Supabase SQL Editor.
+2. In **Supabase Dashboard → Authentication → Providers → Email**, create your owner account and disable public signups for V1 private mode.
+3. Import this GitHub repository into [Vercel](https://vercel.com/) and configure the environment variables from `.env.example` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `ALLOWED_EMAILS`, `GOOGLE_GENERATIVE_AI_API_KEY`, plus optional `OPENAI_API_KEY` / `DEEPSEEK_API_KEY` / `OPENROUTER_API_KEY` / `GOOGLE_BOOKS_API_KEY`).
+4. Deploy and verify `https://<your-domain>/api/health` returns `{"ok":true,"configured":{"supabase":true,"gemini":true,...}}`.
 
 ## Documentation Index
 

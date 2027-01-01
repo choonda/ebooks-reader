@@ -61,7 +61,11 @@ export function SetupBanner({ readiness }: SetupBannerProps) {
 
             <div className="flex flex-wrap gap-2 pt-1">
               {items.map((item) => (
-                <Badge key={item.key} variant={item.ready ? 'ready' : 'indexing'}>
+                <Badge
+                  key={item.key}
+                  variant={item.ready ? 'ready' : 'indexing'}
+                  className="max-w-full flex-wrap whitespace-normal"
+                >
                   {item.ready ? (
                     <CheckCircle2 className="size-3" />
                   ) : (
