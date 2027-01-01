@@ -48,7 +48,7 @@
 
 | ID | Requirement | Priority |
 | :--- | :--- | :--- |
-| **FR-ING-01** | Users SHALL be able to upload local `.epub` and `.pdf` files via drag-and-drop or file picker directly to Supabase Storage using signed upload URLs, extracting embedded title, author, and cover image client-side when present. | P0 |
+| **FR-ING-01** | Users SHALL be able to upload local `.epub` and `.pdf` files via drag-and-drop, file picker, or **Google Drive Picker** (minimal `drive.file` OAuth scope, browser-side fetch + signed Supabase Storage upload), extracting embedded title, author, and cover image client-side when present. | P0 |
 | **FR-ING-04** | Users SHALL be able to edit book metadata (title, author, description, reading status, cover) and trigger one-click metadata lookup/enrichment via **Google Books API** and **Open Library API**. | P1 |
 | **FR-ING-05** | The Bookshelf (`/library`) SHALL display books with cover art, author, format badge, reading progress bar, status (`want` / `reading` / `finished`), and AI index badge (`none` / `indexing` / `ready` / `failed`), with filtering and sorting. | P0 |
 | **FR-DISC-01** | The Discover page (`/discover`) SHALL present a **Tech & AI News Feed** tab aggregating bilingual English/Chinese built-in sources (Hacker News, The Verge, Ars Technica, OpenAI Blog, 少数派, 阮一峰科技爱好者周刊, 36氪) with live server-side fetching (15-minute per-source cache), language/source/keyword filtering, and direct external-link reading (news SHALL NOT be inserted into `books` or the Bookshelf). | P0 |

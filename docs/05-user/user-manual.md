@@ -14,9 +14,9 @@
 
 ## 2. Adding Books to Your Library
 
-### Uploading Local EPUB or PDF
+### Uploading Local EPUB/PDF or Picking from Google Drive
 1. Open **Bookshelf (`/library`)**.
-2. Drag and drop any DRM-free `.epub` or `.pdf` file (up to 100 MB) onto the upload dropzone—or click **Upload**.
+2. Drag and drop any DRM-free `.epub` or `.pdf` file (up to 100 MB) onto the upload dropzone, click **Choose File**, or click **Pick from Google Drive** (uses minimal per-file `drive.file` permission to download your chosen EPUB/PDF directly into your browser and upload straight to your private cloud shelf).
 3. The app extracts the embedded cover and title automatically and adds the book to your shelf immediately (with `0` AI tokens spent).
 4. Optional: Click the `...` menu on any book card → **Edit Metadata** → **Auto-Enrich** to pull cleaner covers and descriptions from Google Books or Open Library.
 

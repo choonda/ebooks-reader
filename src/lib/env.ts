@@ -68,6 +68,13 @@ export function isAllowlistConfigured(env: NodeJS.ProcessEnv = process.env): boo
   return Boolean(readEnvValue('ALLOWED_EMAILS', env));
 }
 
+export function isGoogleDrivePickerConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
+  return Boolean(
+    readEnvValue('NEXT_PUBLIC_GOOGLE_CLIENT_ID', env) &&
+      readEnvValue('NEXT_PUBLIC_GOOGLE_API_KEY', env)
+  );
+}
+
 export function getEnvReadiness(env: NodeJS.ProcessEnv = process.env): EnvReadiness {
   const supabase = isSupabaseConfigured(env);
   const gemini = isGeminiConfigured(env);

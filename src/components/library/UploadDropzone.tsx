@@ -1,29 +1,48 @@
 'use client';
 
 import * as React from 'react';
-import { CheckCircle2, FileUp, Loader2, AlertCircle } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import {
+  AlertCircle,
+  CheckCircle2,
+  CloudDownload,
+  FileUp,
+  Loader2,
+} from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { extractClientBookMetadata } from '@/lib/books/client-extract';
+import {
+  downloadDriveFileAsFile,
+  getGoogleDrivePublicConfig,
+  pickGoogleDriveBook,
+} from '@/lib/books/google-drive';
 import {
   detectFormatFromFilename,
   MAX_BOOK_FILE_BYTES,
 } from '@/lib/books/upload-validation';
 import { cn } from '@/lib/utils';
-import type { Book } from '@/types/domain';
+import type { Book, Locale } from '@/types/domain';
 
 interface UploadDropzoneProps {
   supabaseConfigured: boolean;
   onUploaded: (book: Book) => void;
 }
 
-type UploadStage = 'idle' | 'extracting' | 'signing' | 'uploading' | 'saving';
+type UploadStage =
+  | 'idle'
+  | 'picking_drive'
+  | 'downloading_drive'
+  | 'extracting'
+  | 'signing'
+  | 'uploading'
+  | 'saving';
 
 export function UploadDropzone({
   supabaseConfigured,
   onUploaded,
 }: UploadDropzoneProps) {
   const t = useTranslations('library.upload');
+  const locale = useLocale() as Locale;
   const inputRef = React.useRef<HTMLInputElement | null>(null);
 
   const [isDragging, setIsDragging] = React.useState(false);
@@ -33,7 +52,10 @@ export function UploadDropzone({
 
   const isBusy = stage !== 'idle';
 
-  const processFile = async (file: File) => {
+  const processFile = async (
+    file: File,
+    extraMetadata: Record<string, unknown> = {}
+  ) => {
     setErrorMessage(null);
     setSuccessMessage(null);
 
@@ -118,7 +140,7 @@ export function UploadDropzone({
           sourceType: 'upload',
           storagePath: signPayload.storagePath,
           fileSizeBytes: file.size,
-          metadata: {},
+          metadata: extraMetadata,
         }),
       });
 
@@ -141,6 +163,62 @@ export function UploadDropzone({
     }
   };
 
+  const handleGoogleDrivePick = async () => {
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    if (!supabaseConfigured) {
+      setErrorMessage(t('errorUnconfigured'));
+      return;
+    }
+
+    const driveConfig = getGoogleDrivePublicConfig();
+    if (!driveConfig) {
+      setErrorMessage(t('errorDriveUnconfigured'));
+      return;
+    }
+
+    try {
+      setStage('picking_drive');
+      const picked = await pickGoogleDriveBook({
+        config: driveConfig,
+        locale,
+      });
+
+      if (!picked) {
+        setStage('idle');
+        return;
+      }
+
+      setStage('downloading_drive');
+      const downloaded = await downloadDriveFileAsFile(
+        picked.doc,
+        picked.accessToken
+      );
+
+      await processFile(downloaded.file, {
+        importedFrom: 'google_drive',
+        driveFileId: downloaded.driveFileId,
+      });
+    } catch (err) {
+      const code = err instanceof Error ? err.message : '';
+      if (code === 'DRIVE_CANCELLED') {
+        setStage('idle');
+        return;
+      }
+      if (code === 'DRIVE_UNSUPPORTED_FORMAT') {
+        setErrorMessage(t('errorUnsupported'));
+      } else if (code === 'DRIVE_FILE_TOO_LARGE') {
+        setErrorMessage(t('errorTooLarge'));
+      } else if (code === 'DRIVE_AUTH_FAILED') {
+        setErrorMessage(t('errorDriveAuthFailed'));
+      } else {
+        setErrorMessage(t('errorDriveDownloadFailed'));
+      }
+      setStage('idle');
+    }
+  };
+
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setIsDragging(false);
@@ -159,15 +237,19 @@ export function UploadDropzone({
   };
 
   const stageLabel =
-    stage === 'extracting'
-      ? t('stageExtracting')
-      : stage === 'signing'
-        ? t('stageSigning')
-        : stage === 'uploading'
-          ? t('stageUploading')
-          : stage === 'saving'
-            ? t('stageSaving')
-            : null;
+    stage === 'picking_drive'
+      ? t('stagePickingDrive')
+      : stage === 'downloading_drive'
+        ? t('stageDownloadingDrive')
+        : stage === 'extracting'
+          ? t('stageExtracting')
+          : stage === 'signing'
+            ? t('stageSigning')
+            : stage === 'uploading'
+              ? t('stageUploading')
+              : stage === 'saving'
+                ? t('stageSaving')
+                : null;
 
   return (
     <div className="space-y-3">
@@ -209,16 +291,29 @@ export function UploadDropzone({
           {t('dropSubtitle')}
         </p>
 
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          className="mt-4"
-          disabled={isBusy}
-          onClick={() => inputRef.current?.click()}
-        >
-          {t('selectFile')}
-        </Button>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={isBusy}
+            onClick={() => inputRef.current?.click()}
+          >
+            <FileUp className="size-3.5" />
+            <span>{t('selectFile')}</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={isBusy}
+            onClick={() => void handleGoogleDrivePick()}
+          >
+            <CloudDownload className="size-3.5" />
+            <span>{t('pickFromDrive')}</span>
+          </Button>
+        </div>
       </div>
 
       {errorMessage && (

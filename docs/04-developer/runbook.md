@@ -25,6 +25,8 @@ Create `.env.local` from `.env.example` (never commit `.env.local`):
 | `DEEPSEEK_API_KEY` | Optional | — | Enables DeepSeek chat models in `/settings` |
 | `OPENROUTER_API_KEY` | Optional | — | Enables OpenRouter chat models in `/settings` |
 | `GOOGLE_BOOKS_API_KEY` | Optional | — | Raises rate limits for metadata enrichment (`POST /api/books/{id}/enrich`) |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Optional | — | Google Cloud OAuth 2.0 Web Client ID for client-side **Google Drive Picker** book upload (`drive.file` scope) |
+| `NEXT_PUBLIC_GOOGLE_API_KEY` | Optional | — | Google Cloud browser API key (restricted to Google Picker API & your origins) for **Google Drive Picker** |
 
 ---
 
