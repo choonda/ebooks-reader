@@ -1,5 +1,14 @@
 # Release Notes — ebooks-reader
 
+## `v0.2.0` (Planned — Milestone 6: Discover Hub Overhaul)
+
+### Planned Highlights
+- **Discover Hub Replaces Legacy Public-Domain Catalog:** Removes Gutendex and OPDS importers in favor of a dedicated two-tab `/discover` workspace kept strictly separate from the Bookshelf.
+- **Bilingual Tech & AI News Feed:** Built-in English/Chinese sources (Hacker News, The Verge, Ars Technica, OpenAI Blog, 少数派, 阮一峰科技爱好者周刊, 36氪), SSRF-guarded custom RSS/Atom subscription manager, 15-minute server-side caching, direct external-link reading, independent news bookmarks, and an on-demand cached **AI Daily Digest**.
+- **AI Book Picks & Independent Wishlist:** Topic-tag + free-text AI book recommendations (optionally grounded in bookshelf tastes) verified via Google Books / Open Library, paired with a standalone `wishlist_items` tracker supporting both AI picks and manual book search.
+
+---
+
 ## `v0.1.0` — Initial V1 MVP Release (`2027-01-01`)
 
 ### Release Highlights

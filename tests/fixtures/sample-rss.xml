@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Sample Tech &amp; AI Feed</title>
+    <link>https://tech.example.org</link>
+    <description>Bilingual sample feed fixture for ebooks-reader QA.</description>
+    <item>
+      <title>Local-First AI Tools Are Getting Faster</title>
+      <link>https://tech.example.org/posts/local-first-ai</link>
+      <description>&lt;p&gt;A practical look at latency, quantization, and privacy.&lt;/p&gt;</description>
+      <pubDate>Thu, 01 Jan 2027 08:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>深度解析现代阅读器排版引擎</title>
+      <link>https://tech.example.org/posts/editorial-typography</link>
+      <description><![CDATA[<p>如何在 Web 端打造温润纸感的中英文混排体验。</p>]]></description>
+      <pubDate>Thu, 01 Jan 2027 06:30:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -5,7 +5,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Document ID** | `DOC-02-UIUX` |
-| **Version** | `1.0.0` |
+| **Version** | `1.1.0` |
 | **Aesthetic** | Warm Editorial Reading Room (Apple Books + Readwise Reader + NotebookLM) |
 | **Languages** | Simplified Chinese (`zh`, default) / English (`en`) |
 
@@ -17,14 +17,15 @@
 flowchart LR
     Login["/login (Allowlist Auth)"] --> Library["/library (Bookshelf & Upload)"]
     Library --> Reader["/read/:bookId (Immersive Reader Studio)"]
-    Library --> Discover["/discover (Gutendex + OPDS)"]
+    Library --> Discover["/discover (Tech Feed + AI Book Picks & Wishlist)"]
     Library --> Notes["/notes (Highlights, Tags & FTS Search)"]
     Library --> GlobalChat["/chat (Cross-Library RAG Studio)"]
     Library --> Stats["/stats (Reading Analytics & Heatmap)"]
     Library --> Settings["/settings (Locale, Theme & AI Models)"]
     Notes -- "Click highlight jump" --> Reader
     GlobalChat -- "Click citation chip" --> Reader
-    Discover -- "One-click import" --> Library
+    Discover -- "External link (new tab)" --> ExternalWeb["Original Tech News & Blogs"]
+    Discover -- "Acquired -> upload local file" --> Library
 ```
 
 ---
@@ -108,6 +109,38 @@ flowchart LR
 | Less [ ] [.] [o] [O] [#] More                                           |
 |                                                                         |
 | Bookshelf Breakdown:  Want (8)  |  Reading (3)  |  Finished (12)        |
++-------------------------------------------------------------------------+
+```
+
+### 2.5 Discover Hub (`/discover` — 2 Tabs, Strictly Separate from Bookshelf)
+```text
++-------------------------------------------------------------------------+
+| Discover Hub (探索发现)                                                  |
+| [ Tech & AI Feed (科技资讯) ]   [ AI Book Picks & Wishlist (推书与想读) ] |
++-------------------------------------------------------------------------+
+| TAB 1: Tech & AI Feed                                                   |
+| +---------------------------------------------------------------------+ |
+| | ✨ AI Daily Digest (今日速览)         [ Generate / Regenerate ]      | |
+| | • 5–8 concise takeaways in active UI locale with clickable sources  | |
+| +---------------------------------------------------------------------+ |
+| [All | 中文 | EN] [Source v] [Search...] [All | ★ Bookmarks] [Sources]  |
+| +-------------------------------+ +-----------------------------------+ |
+| | Hacker News · EN · 2h ago [★] | | 少数派 · ZH · 3h ago           [☆] | |
+| | Headline opens in new tab ↗   | | Headline opens in new tab ↗       | |
+| | Short excerpt... [Discuss ↗]  | | Short excerpt...                  | |
+| +-------------------------------+ +-----------------------------------+ |
++-------------------------------------------------------------------------+
+| TAB 2: AI Book Picks & Wishlist (Top / Bottom Split)                    |
+| --- Top: AI Book Picks (AI 智能推书) ----------------------------------- |
+| [AI & Tech] [Engineering] [Product] [Sci-Fi] [Psychology] [History]     |
+| [Ask AI what you feel like reading...]  [✓ Use my bookshelf] [Recommend]|
+| +-------------------------------+ +-----------------------------------+ |
+| | [Cover] Book Title            | | [Cover] Book Title                | |
+| | Author · AI Pitch · [+ Want]  | | Author · AI Pitch · [✓ In List]   | |
+| +-------------------------------+ +-----------------------------------+ |
+| --- Bottom: Wishlist (想读清单) ---------------------------------------- |
+| [All | Want | Acquired]         [+ Search Google Books / Open Library]  |
+| [Cover] Book Title · Author · Reason · [Mark Acquired] [Upload] [Del]   |
 +-------------------------------------------------------------------------+
 ```
 

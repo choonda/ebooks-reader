@@ -23,22 +23,32 @@
 
 ---
 
-## Epic 2: Hybrid Book Ingestion & Bookshelf (`M1`)
+## Epic 2: Book Ingestion, Bookshelf & Discover Hub (`M1`, `M6`)
 
 ### `US-201` — Drag-and-Drop EPUB & PDF Upload (`P0`, `FR-ING-01`, `NFR-COST-01`)
 **As a** reader, **I want** to upload local `.epub` and `.pdf` files and start reading immediately, **so that** my personal ebook collection is accessible from any device.
 - **Given** the user drops a valid 15 MB `.epub` or `.pdf` onto `/library`, **When** upload completes via Supabase signed URL, **Then** the browser extracts embedded title/author/cover, creates a `books` row with `index_status = 'none'`, and displays the book card immediately without triggering AI indexing.
 - **Given** the user uploads an unsupported file type (e.g., `.exe`) or a file `> 100 MB`, **When** validation runs, **Then** the upload is rejected with a clear localized error before touching Storage.
 
-### `US-202` — Discover & Import via Gutendex and OPDS (`P0/P1`, `FR-ING-02`, `FR-ING-03`, `NFR-SEC-02`)
-**As a** reader, **I want** to search Project Gutenberg (Gutendex) and paste custom OPDS catalog URLs to import books in one click, **so that** I can expand my library directly from the web app.
-- **Given** the user searches `"Pride and Prejudice"` on `/discover` (Gutendex tab), **When** results load, **Then** each result displays title, author, cover, language, and an "Import to Library" button.
-- **Given** the user clicks "Import to Library", **When** `/api/discover/import` downloads the EPUB server-side and uploads it to Supabase Storage, **Then** the book appears in `/library` with `source_type = 'gutendex'`.
-- **Given** the user enters a private/loopback OPDS URL (e.g., `http://127.0.0.1:8080/opds`), **When** `/api/discover/opds` validates the host, **Then** it rejects the request with `400 SSRF_BLOCKED`.
-
 ### `US-203` — Metadata & Cover Enrichment (`P1`, `FR-ING-04`)
 **As a** reader, **I want** to auto-fill missing covers, authors, and descriptions using Google Books or Open Library, **so that** my bookshelf looks tidy even when uploaded files have messy metadata.
 - **Given** the user opens "Edit Metadata" on a book card and clicks "Auto-Enrich", **When** `/api/books/{bookId}/enrich` queries Google Books and falls back to Open Library, **Then** selectable candidate matches appear and applying one updates `books` cleanly.
+
+### `US-204` — Bilingual Tech & AI News Feed, Custom RSS & Bookmarks (`P0`, `FR-DISC-01`, `FR-DISC-02`, `FR-DISC-03`, `NFR-SEC-02`)
+**As a** tech-curious reader, **I want** a bilingual Chinese/English tech & AI news feed with custom RSS subscription management and independent bookmarks that open original articles in a new tab, **so that** I can stay current without cluttering my ebook bookshelf.
+- **Given** the user opens `/discover` (Tech News tab), **When** `GET /api/discover/feed` aggregates enabled built-in sources (Hacker News, The Verge, Ars Technica, OpenAI Blog, 少数派, 阮一峰周刊, 36氪) and user custom RSS feeds with 15-minute server caching, **Then** cards render with language/source filters and clicking any headline opens the original article in a new tab.
+- **Given** the user adds a custom RSS URL in the Source Manager modal, **When** `POST /api/discover/sources` validates it through the SSRF guard and XML parser, **Then** public valid feeds are persisted in `discover_feed_sources` while private/loopback URLs (e.g. `http://127.0.0.1:8080/feed`) are rejected with `400 SSRF_BLOCKED`.
+- **Given** the user clicks the Bookmark icon on a news card, **When** `POST /api/discover/bookmarks` succeeds, **Then** the item is saved in `discover_bookmarks` (never in `books`) and appears under the "Bookmarked" filter in `/discover`.
+
+### `US-205` — On-Demand AI Daily Digest (`P1`, `FR-DISC-04`)
+**As a** busy reader, **I want** an on-demand button that summarizes today's bilingual tech headlines into concise takeaways in my active UI language, **so that** I can scan key news in 30 seconds without automatic token burn.
+- **Given** the user opens `/discover`, **When** no digest exists for today, **Then** zero LLM calls are triggered automatically and a "Generate Daily Digest" button is shown.
+- **Given** the user clicks "Generate Daily Digest", **When** `POST /api/discover/digest` runs the configured AI model, **Then** 5–8 structured takeaways with clickable source links are rendered and cached in `discover_digests` for the rest of the day (with a manual "Regenerate" option).
+
+### `US-206` — AI Book Picks & Independent Wishlist (`P0`, `FR-DISC-05`)
+**As a** reader looking for interesting next reads, **I want** AI-curated book recommendations verified with real covers/descriptions and an independent Wishlist (supporting both AI picks and manual search), **so that** I can track books I want to acquire later without mixing unowned books into my Bookshelf.
+- **Given** the user selects preset topic tags or enters a prompt (optionally checking "Use my bookshelf tastes") on the **AI Book Picks & Wishlist** tab, **When** `POST /api/discover/book-picks` runs, **Then** 5–6 curated book recommendations appear with AI pitch reasons and real Google Books / Open Library metadata (cover, description, ISBN).
+- **Given** the user clicks "Add to Wishlist" on an AI pick or searches manually via `GET /api/discover/book-search`, **When** `POST /api/wishlist` succeeds, **Then** the book is persisted in `wishlist_items` with status `want`, and can later be marked `acquired` or deleted.
 
 ---
 

@@ -5,7 +5,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Document ID** | `DOC-04-RUNBOOK` |
-| **Version** | `1.0.0` |
+| **Version** | `1.1.0` |
 | **Target Platforms** | Local Dev (Windows/macOS/Linux), Vercel, Supabase Cloud |
 
 ---
@@ -37,7 +37,8 @@ npm install
 # 2. Copy env template & fill values
 cp .env.example .env.local
 
-# 3. Apply Supabase schema (Option A: Supabase SQL Editor — paste supabase/migrations/0001_initial_schema.sql)
+# 3. Apply Supabase schema migrations in order (`0001_initial_schema.sql`, `0002_reading_session_heartbeat_rpc.sql`, `0003_discover_feed_and_wishlist.sql`)
+# Option A: Supabase SQL Editor / Supabase MCP (`apply_migration`)
 # Option B: Supabase CLI (if linked)
 npx supabase db push
 
@@ -128,6 +129,6 @@ pg_dump "$SUPABASE_DB_URL" --schema=public --no-owner --format=custom -f backup_
 | `foliate-js` throws `window is not defined` during `next build` | Imported in a Server Component or SSR-rendered client file | Ensure `FoliateReaderView` is loaded exclusively via `next/dynamic(..., { ssr: false })`. |
 | `PDF.js` worker fails to load | Worker path misconfigured in Next.js bundler | Copy/serve `pdf.worker.min.mjs` from `/public` or configure `GlobalWorkerOptions.workerSrc` via URL import. |
 | AI indexing stalls at `40%` with `429` | Gemini free-tier RPM/TPM rate limit hit | Wait 60s and click "Resume Indexing"; client queue automatically retries with exponential backoff and upserts idempotently by `(book_id, chunk_index)`. |
-| OPDS feed returns `400 SSRF_BLOCKED` | Target URL points to localhost/LAN IP (e.g., local Calibre server) | V1 cloud Vercel deployment cannot reach private LAN IPs; expose OPDS over public HTTPS with auth or upload files directly. |
+| Custom RSS feed returns `400 SSRF_BLOCKED` | Target URL points to localhost/LAN IP (e.g., local RSS bridge on `192.168.x.x`) | Cloud Vercel deployment blocks private/loopback IPs for SSRF protection; expose the RSS feed over a public HTTPS endpoint. |
 | Chinese FTS search returns empty results | Query relies only on English stemming | Confirm `search_library_fts` uses `'simple'` config plus `ILIKE` CJK substring fallback. |
 | PDF Dark mode looks inverted on photos | Smart inversion filter enabled | Click the **PDF Tint** toggle in `ReaderToolbar` to switch back to original PDF colors for that reading session. |

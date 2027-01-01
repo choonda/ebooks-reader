@@ -20,6 +20,7 @@
 | **M3** | On-Demand RAG Indexing, Citations, Spoiler-Free AI & Multi-Provider | `api-contract.md`, `ADR-0003`, `ADR-0004`, `ADR-0005` | Completed |
 | **M4** | Reading Analytics Dashboard, 365-Day Heatmap & Responsive Polish | `ui-ux-wireframes.md`, `srs.md` (`FR-STAT-*`) | Completed |
 | **M5** | QA Verification Suite, Security/RLS Audit & Vercel Deployment Readiness | `test-plan.md`, `test-cases.md`, `runbook.md` | Completed |
+| **M6** | Discover Hub Overhaul (Remove Gutendex/OPDS; Bilingual Tech/AI Feed, Custom RSS, Bookmarks, On-Demand AI Digest, AI Book Picks & Wishlist) | `sdd.md`, `database-schema.md`, `api-contract.md`, `openapi.yaml`, `srs.md` (`FR-DISC-*`) | Completed |
 
 ---
 
@@ -148,6 +149,32 @@
 
 ---
 
+## Milestone 6 (`M6`): Discover Hub Overhaul — Bilingual Tech Feed, AI Daily Digest, AI Book Picks & Wishlist
+
+### Database & Legacy Removal
+- [x] **M6.1** Remove Gutendex and OPDS legacy code (`src/app/api/discover/{gutendex,opds,import}`, `src/lib/book-sources/{gutendex,opds}.ts`, `src/components/discover/{GutendexBrowser,OpdsBrowser}.tsx`, and legacy Gutendex/OPDS tests); retain `src/lib/book-sources/metadata.ts` for Bookshelf enrichment and Wishlist book verification.
+- [x] **M6.2** Author `supabase/migrations/0003_discover_feed_and_wishlist.sql` creating `discover_feed_sources`, `discover_bookmarks`, `discover_digests`, and `wishlist_items` with universal `user_id` RLS policies, and apply directly via Supabase MCP (`apply_migration`).
+
+### Backend & APIs
+- [x] **M6.3** Implement bilingual built-in presets (`src/lib/discover/presets.ts`: HN, The Verge, Ars Technica, OpenAI Blog, 少数派, 阮一峰科技爱好者周刊, 36氪), SSRF-guarded RSS 2.0 / Atom XML parser (`rss.ts`), Hacker News client (`hackernews.ts`), and 15-minute cached concurrent aggregator (`aggregator.ts`).
+- [x] **M6.4** Implement feed, source management, and independent bookmark routes: `GET /api/discover/feed`, `GET`/`POST /api/discover/sources`, `PATCH`/`DELETE /api/discover/sources/[sourceId]`, `GET`/`POST /api/discover/bookmarks`, and `DELETE /api/discover/bookmarks/[bookmarkId]`.
+- [x] **M6.5** Implement on-demand AI Daily Digest (`GET`/`POST /api/discover/digest` with per-day/locale DB cache) and metadata-verified AI Book Picks (`POST /api/discover/book-picks` + `GET /api/discover/book-search`) in `src/lib/discover/ai-discover.ts`.
+- [x] **M6.6** Implement Wishlist CRUD routes (`GET`/`POST /api/wishlist`, `PATCH`/`DELETE /api/wishlist/[itemId]`).
+
+### Frontend & i18n
+- [x] **M6.7** Rebuild `/discover` with 2 tabs (`TechFeedView` with language/source/search/bookmark filters, `FeedSourceManagerModal`, `DailyDigestCard`; and `BookPicksAndWishlistView` split into top AI Book Picks + bottom Wishlist with manual search). News opens in a new tab and never touches `/library`.
+- [x] **M6.8** Update `messages/zh.json`, `messages/en.json`, `BookshelfView.tsx` empty-state CTA, and domain types (`src/types/domain.ts`, `src/lib/api/schemas.ts`).
+
+### Tests & Verification
+- [x] **M6.9** Add unit & integration tests covering RSS/Atom & HN parsers, 15-min aggregator cache, SSRF guard on custom RSS, independent bookmarks, on-demand digest caching, AI book picks enrichment, and Wishlist CRUD (`TC-DISC-01`..`TC-DISC-05`).
+
+**Definition of Done (`M6`):**
+- `npm run typecheck && npm run lint && npm test -- --run && npm run build` all pass with exit code `0`.
+- `0003_discover_feed_and_wishlist.sql` applied cleanly in Supabase with RLS verified on all 4 new tables.
+- Commit milestone (`feat(m6): ...`) cleanly.
+
+---
+
 ## Progress & Decision Log
 
 | Date | Milestone | Event / Decision | Notes |
@@ -159,3 +186,5 @@
 | `2027-01-01` | M3 | Completed M3.1–M3.8: Client semantic chunker & EPUB/PDF extractors (with zero-text scanned PDF detection), Vercel AI SDK multi-provider factory (`gemini`/`openai`/`deepseek`/`openrouter`) + locked 768-dim Gemini embeddings, grounded prompts & `[cite:<id>]` parser, idempotent 20-chunk `/api/books/[bookId]/index` + highlight embedding sync, SSE streaming routes (`/api/ai/chat`, `/explain`, `/summarize`, `/catch-up`, `/conversations/*`) with database-enforced `p_max_progress` spoiler cap, `IndexProgressModal` (pause/resume & 429 backoff), `CitationChip` + `ChatMessageList` + `ReaderAiPanel`, `/chat` global RAG studio, `/settings` multi-provider config, and 7 new tests (`TC-AI-01`..`TC-AI-06`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 39/39, `next build` 27/27 routes, and live `localhost:3000` smoke check). |
 | `2027-01-01` | M4 | Completed M4.1–M4.5: Atomic heartbeat RPC (`0002_reading_session_heartbeat_rpc.sql`, documented in `database-schema.md`), `POST /api/reading-sessions/heartbeat`, `GET /api/stats` + `aggregate.ts`, visibility/idle-aware `useReadingHeartbeat` hook (30s interval, 60s idle pause, `pagehide` flush) wired in `ReaderShell`, `/stats` dashboard (`ReadingMetricsCards` + interactive 365-day `ReadingHeatmap`), loading skeletons & `/` search shortcut polish, and 4 new tests (`TC-STAT-01`, `TC-STAT-02`). | All DoD checks passed (`typecheck`, `lint`, `vitest --run` 43/43, `next build` 29/29 routes, and live `localhost:3000/stats` smoke check). |
 | `2027-01-01` | M5 | Completed M5.1–M5.3 & `v0.1.0` Release Readiness: generated QA fixtures under `tests/fixtures/` (`sample-en.epub`, `sample-zh.epub`, `sample-text.pdf`, `sample-scanned.pdf`, `sample-opds.xml`, mock JSONs), added Security/RLS/Secret Hygiene audit (`TC-SEC-02`), Playwright Desktop (`1440x900`) + Mobile (`390x844`) E2E smoke suite (fixing mobile `TabsList` horizontal overflow on `/discover`), GitHub Actions CI workflow (`.github/workflows/ci.yml`), boosted `src/lib/*` coverage to `> 82%`, and finalized `README.md`, `CHANGELOG.md`, and `docs/05-user/release-notes.md`. | All quantitative exit criteria met (`typecheck`, `lint`, `vitest --coverage` 57/57 & `82.89%` line coverage, `next build`, Playwright E2E 6/6 Desktop+Mobile pass); tagged `v0.1.0`. |
+| `2027-01-01` | Pre-M6 | Completed `/grill-me` design interview for Discover Hub Overhaul (`M6`) and updated the full SDLC documentation suite (`01-planning` through `06-implementation`) ahead of code changes. | Replaces Gutendex/OPDS with bilingual Tech/AI News Feed (external links, custom RSS, independent bookmarks, on-demand cached AI Daily Digest) + AI Book Picks & Wishlist (4 new RLS tables in `0003_discover_feed_and_wishlist.sql`). |
+| `2027-01-01` | M6 | Completed M6.1–M6.9: removed Gutendex/OPDS legacy code; created & applied `0003_discover_feed_and_wishlist.sql` via Supabase MCP (`discover_feed_sources`, `discover_bookmarks`, `discover_digests`, `wishlist_items`, all RLS-verified); implemented bilingual presets, SSRF-guarded RSS/Atom parser, HN client, 15-min cached aggregator, on-demand cached AI Daily Digest, metadata-verified AI Book Picks, 10 new API routes (`/api/discover/*` + `/api/wishlist/*`), rebuilt `/discover` 2-tab UI + i18n, and added unit/security/fixture tests (`TC-DISC-01`..`05`). | Zero new npm dependencies; all DoD gates passed (`typecheck`, `lint`, `vitest --run` 21 files / 63 tests, `next build` 33/33 routes). |

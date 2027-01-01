@@ -87,16 +87,69 @@ export const enrichBookSchema = z.object({
   isbn: z.string().trim().max(40).optional(),
 });
 
-export const discoverImportSchema = z.object({
-  sourceType: z.enum(['gutendex', 'opds']),
-  sourceExternalId: z.string().trim().max(300).nullable().optional(),
-  title: z.string().trim().min(1, 'Title is required.').max(300),
-  author: z.string().trim().max(300).optional().default('Unknown'),
-  description: z.string().trim().max(5000).nullable().optional(),
-  coverUrl: z.string().trim().url().nullable().optional(),
-  downloadUrl: z.string().trim().url('downloadUrl must be a valid URL.'),
-  format: bookFormatSchema,
+export const feedLanguageSchema = z.enum(['zh', 'en']);
+
+export const createFeedSourceSchema = z.object({
+  url: z.string().trim().url('Feed URL must be a valid http(s) URL.').max(1000),
+  name: z.string().trim().min(1).max(120).optional(),
+  language: feedLanguageSchema.optional().default('en'),
+  category: z.string().trim().min(1).max(40).optional().default('tech'),
 });
+
+export const updateFeedSourceSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    name: z.string().trim().min(1).max(120).optional(),
+    language: feedLanguageSchema.optional(),
+  })
+  .strict();
+
+export const createDiscoverBookmarkSchema = z.object({
+  url: z.string().trim().url('Article URL must be valid.').max(2000),
+  title: z.string().trim().min(1, 'Title is required.').max(400),
+  summary: z.string().trim().max(2000).nullable().optional(),
+  sourceName: z.string().trim().min(1).max(120),
+  language: feedLanguageSchema.optional().default('en'),
+  discussionUrl: z.string().trim().url().max(2000).nullable().optional(),
+  publishedAt: z.string().datetime({ offset: true }).nullable().optional(),
+});
+
+export const generateDigestSchema = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'date must be formatted as YYYY-MM-DD.')
+    .optional(),
+  locale: localeSchema.optional(),
+  force: z.boolean().optional().default(false),
+});
+
+export const generateBookPicksSchema = z.object({
+  topics: z.array(z.string().trim().min(1).max(60)).max(8).optional().default([]),
+  prompt: z.string().trim().max(500).optional().default(''),
+  includeBookshelf: z.boolean().optional().default(false),
+  locale: localeSchema.optional(),
+});
+
+export const wishlistStatusSchema = z.enum(['want', 'acquired']);
+
+export const createWishlistItemSchema = z.object({
+  title: z.string().trim().min(1, 'Book title is required.').max(300),
+  author: z.string().trim().max(300).optional().default('Unknown'),
+  description: z.string().trim().max(4000).nullable().optional(),
+  coverUrl: z.string().trim().url().max(2000).nullable().optional(),
+  isbn: z.string().trim().max(40).nullable().optional(),
+  reason: z.string().trim().max(2000).optional().default(''),
+  tags: z.array(z.string().trim().min(1).max(40)).max(12).optional().default([]),
+  source: z.enum(['ai', 'manual']).optional().default('ai'),
+});
+
+export const updateWishlistItemSchema = z
+  .object({
+    status: wishlistStatusSchema.optional(),
+    reason: z.string().trim().max(2000).optional(),
+    tags: z.array(z.string().trim().min(1).max(40)).max(12).optional(),
+  })
+  .strict();
 
 export const createHighlightSchema = z.object({
   bookId: z.string().uuid('bookId must be a valid UUID.'),

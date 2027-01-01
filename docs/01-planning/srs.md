@@ -5,9 +5,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Document ID** | `DOC-01-SRS` |
-| **Version** | `1.0.0` |
+| **Version** | `1.1.0` |
 | **Status** | Approved |
-| **Date** | `2026-12-30` |
+| **Date** | `2027-01-01` |
 
 ---
 
@@ -18,7 +18,8 @@
 | **CFI** | EPUB Canonical Fragment Identifier — a standardized string identifying an exact range/position inside an EPUB document. |
 | **FTS** | Full-Text Search — lexical keyword search powered by PostgreSQL `tsvector` and GIN indexes. |
 | **Locator** | Unified JSON coordinate object (`{ type, cfi?, page?, chapterTitle?, quote? }`) representing a jumpable location in an EPUB or PDF. |
-| **OPDS** | Open Publication Distribution System — an Atom/XML catalog standard for browsing and downloading ebooks. |
+| **RSS / Atom** | Standard XML syndication formats used by tech publications and engineering blogs for live news feeds. |
+| **Wishlist** | User's personal "want-to-read" book tracker stored separately from owned EPUB/PDF files on the Bookshelf. |
 | **RAG** | Retrieval-Augmented Generation — retrieving semantically relevant passages from `pgvector` to ground LLM responses. |
 | **RLS** | Row-Level Security — PostgreSQL policy enforcement restricting rows to `auth.uid() = user_id`. |
 | **SSE** | Server-Sent Events — unidirectional HTTP streaming protocol used for token-by-token AI responses. |
@@ -43,15 +44,18 @@
 | **FR-AUTH-02** | In V1 private mode, the system SHALL reject logins or signups from any email not listed in the server-side `ALLOWED_EMAILS` environment variable. | P0 |
 | **FR-AUTH-03** | Every database table and Supabase Storage object path (`{user_id}/{book_id}/...`) SHALL bind to `user_id` and enforce PostgreSQL RLS so users can only access their own records. | P0 |
 
-### 3.2 Hybrid Book Ingestion & Bookshelf (`FR-ING`)
+### 3.2 Book Ingestion, Bookshelf & Discover Hub (`FR-ING`, `FR-DISC`)
 
 | ID | Requirement | Priority |
 | :--- | :--- | :--- |
 | **FR-ING-01** | Users SHALL be able to upload local `.epub` and `.pdf` files via drag-and-drop or file picker directly to Supabase Storage using signed upload URLs, extracting embedded title, author, and cover image client-side when present. | P0 |
-| **FR-ING-02** | Users SHALL be able to search and browse public-domain books from **Gutendex (Project Gutenberg)** via server-side proxy and import any EPUB result into their library with one click. | P0 |
-| **FR-ING-03** | Users SHALL be able to enter a custom **OPDS** Atom/XML catalog URL, browse nested navigation/acquisition feeds via server-side proxy (with SSRF protection), and import open EPUB/PDF entries. | P1 |
 | **FR-ING-04** | Users SHALL be able to edit book metadata (title, author, description, reading status, cover) and trigger one-click metadata lookup/enrichment via **Google Books API** and **Open Library API**. | P1 |
 | **FR-ING-05** | The Bookshelf (`/library`) SHALL display books with cover art, author, format badge, reading progress bar, status (`want` / `reading` / `finished`), and AI index badge (`none` / `indexing` / `ready` / `failed`), with filtering and sorting. | P0 |
+| **FR-DISC-01** | The Discover page (`/discover`) SHALL present a **Tech & AI News Feed** tab aggregating bilingual English/Chinese built-in sources (Hacker News, The Verge, Ars Technica, OpenAI Blog, 少数派, 阮一峰科技爱好者周刊, 36氪) with live server-side fetching (15-minute per-source cache), language/source/keyword filtering, and direct external-link reading (news SHALL NOT be inserted into `books` or the Bookshelf). | P0 |
+| **FR-DISC-02** | Users SHALL be able to manage feed subscriptions in `/discover`: toggle built-in or custom feeds on/off, add custom RSS/Atom feed URLs (SSRF-guarded and XML-validated server-side), and delete custom feeds, persisted in `discover_feed_sources` with RLS. | P0 |
+| **FR-DISC-03** | Users SHALL be able to bookmark news items into an independent **News Bookmarks** view inside `/discover` (`discover_bookmarks` table, strictly separate from the Bookshelf) and filter between All News and Bookmarked News. | P1 |
+| **FR-DISC-04** | Users SHALL be able to trigger an **on-demand AI Daily Digest** ("生成今日速览", zero automatic API calls) that synthesizes current bilingual headlines in the active UI language (`zh`/`en`) into 5–8 clickable takeaways with source links, cached per `(user_id, digest_date, locale)` in `discover_digests` with a manual regenerate option. | P1 |
+| **FR-DISC-05** | The Discover page (`/discover`) SHALL present a second **AI Book Picks & Wishlist** tab (top: AI recommendation studio with preset topic tags, free-text prompt, and optional "use my bookshelf tastes" toggle; recommendations enriched concurrently via Google Books / Open Library for verified covers, descriptions, and ISBNs; bottom: persistent `wishlist_items` list supporting one-click save from AI picks, manual Google Books / Open Library search-and-add, status toggling between `want` and `acquired`, and deletion). | P0 |
 
 ### 3.3 Unified Dual-Engine Reader (`FR-RDR`)
 
@@ -109,7 +113,7 @@
 | **NFR-PERF-02** | Performance | Reader page turn / CFI jump latency (cached file) | `< 150ms` p95 |
 | **NFR-PERF-03** | Performance | AI streaming first token latency (TTFT) | `< 2.5s` p95 (excluding upstream LLM outage) |
 | **NFR-SEC-01** | Security | Tenant isolation | 100% of tables & storage objects enforce Supabase RLS (`auth.uid() = user_id`) |
-| **NFR-SEC-02** | Security | SSRF protection on OPDS/remote import | Reject private/loopback/link-local IPs (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.0.0/16`, `172.16.0.0/12`, `192.168.0.0/16`, `::1`), allow `http`/`https` only, enforce max file size (`100 MB`) |
+| **NFR-SEC-02** | Security | SSRF protection on custom RSS feeds | Reject private/loopback/link-local IPs (`127.0.0.0/8`, `10.0.0.0/8`, `169.254.0.0/16`, `172.16.0.0/12`, `192.168.0.0/16`, `::1`), allow `http`/`https` only, enforce safe fetch timeout & payload size cap |
 | **NFR-SEC-03** | Security | Secret hygiene | API keys and `SUPABASE_SERVICE_ROLE_KEY` NEVER exposed to client bundle (`NEXT_PUBLIC_*` restricted to Supabase URL & anon key only) |
 | **NFR-SEC-04** | Security | Input validation | All API route payloads validated with `zod` schemas |
 | **NFR-REL-01** | Reliability | Resumable AI indexing | Partial indexing failures persist `index_progress` and allow resuming or clean reset without orphan duplicate chunks |
@@ -125,6 +129,6 @@
 ## 5. System Constraints & Assumptions
 
 1. **Client Browser Capabilities:** Requires a modern evergreen browser (Chrome, Edge, Safari, Firefox) supporting ES modules, Canvas, `IntersectionObserver`, and Web Streams.
-2. **DRM-Free Files Only:** Local uploads and OPDS imports must be DRM-free `.epub` or `.pdf` files; encrypted DRM formats (`.acsm`, Kindle KFX DRM) are not supported.
+2. **DRM-Free Files Only:** Local uploads must be DRM-free `.epub` or `.pdf` files; encrypted DRM formats (`.acsm`, Kindle KFX DRM) are not supported.
 3. **Scanned PDFs:** Scanned PDFs without an embedded text layer cannot be highlighted by text selection or indexed for RAG in V1; the UI must detect zero extracted text during indexing and inform the user clearly.
 4. **Vector Dimension Consistency:** `pgvector` columns are fixed at `vector(768)` (matching Gemini `text-embedding-004` / `gemini-embedding-001` with `outputDimensionality: 768`) across V1.

@@ -1,7 +1,7 @@
-import { Compass, Rss } from 'lucide-react';
+import { BookHeart, Newspaper } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
-import { GutendexBrowser } from '@/components/discover/GutendexBrowser';
-import { OpdsBrowser } from '@/components/discover/OpdsBrowser';
+import { BookPicksAndWishlistView } from '@/components/discover/BookPicksAndWishlistView';
+import { TechFeedView } from '@/components/discover/TechFeedView';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { isSupabaseConfigured } from '@/lib/env';
 
@@ -20,24 +20,24 @@ export default async function DiscoverPage() {
         </p>
       </div>
 
-      <Tabs defaultValue="gutendex">
+      <Tabs defaultValue="feed">
         <TabsList>
-          <TabsTrigger value="gutendex">
-            <Compass className="size-4" />
-            <span>{t('tabGutendex')}</span>
+          <TabsTrigger value="feed">
+            <Newspaper className="size-4" />
+            <span>{t('tabFeed')}</span>
           </TabsTrigger>
-          <TabsTrigger value="opds">
-            <Rss className="size-4" />
-            <span>{t('tabOpds')}</span>
+          <TabsTrigger value="books">
+            <BookHeart className="size-4" />
+            <span>{t('tabBooks')}</span>
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="gutendex">
-          <GutendexBrowser supabaseConfigured={supabaseConfigured} />
+        <TabsContent value="feed">
+          <TechFeedView supabaseConfigured={supabaseConfigured} />
         </TabsContent>
 
-        <TabsContent value="opds">
-          <OpdsBrowser supabaseConfigured={supabaseConfigured} />
+        <TabsContent value="books">
+          <BookPicksAndWishlistView supabaseConfigured={supabaseConfigured} />
         </TabsContent>
       </Tabs>
     </div>

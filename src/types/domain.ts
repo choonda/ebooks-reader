@@ -140,16 +140,95 @@ export interface AiMessage {
   createdAt: string;
 }
 
-export interface DiscoverItem {
-  sourceType: 'gutendex' | 'opds';
-  sourceExternalId?: string | null;
+export type FeedLanguage = 'zh' | 'en';
+
+export type FeedSourceType = 'hn' | 'rss';
+
+export type WishlistStatus = 'want' | 'acquired';
+
+export type WishlistSource = 'ai' | 'manual';
+
+export interface DiscoverFeedSource {
+  id: string;
+  presetKey: string | null;
+  name: string;
+  sourceType: FeedSourceType;
+  url: string;
+  language: FeedLanguage;
+  category: string;
+  enabled: boolean;
+  isBuiltin: boolean;
+}
+
+export interface DiscoverFeedItem {
+  id: string;
+  title: string;
+  url: string;
+  summary: string | null;
+  sourceId: string;
+  sourceName: string;
+  language: FeedLanguage;
+  category: string;
+  publishedAt: string | null;
+  discussionUrl: string | null;
+  score: number | null;
+  bookmarked: boolean;
+  bookmarkId: string | null;
+}
+
+export interface DiscoverBookmark {
+  id: string;
+  url: string;
+  title: string;
+  summary: string | null;
+  sourceName: string;
+  language: FeedLanguage;
+  discussionUrl: string | null;
+  publishedAt: string | null;
+  createdAt: string;
+}
+
+export interface DiscoverDigestHighlight {
+  title: string;
+  takeaway: string;
+  url: string;
+  sourceName: string;
+  language: FeedLanguage;
+}
+
+export interface DiscoverDigest {
+  id: string;
+  digestDate: string;
+  locale: Locale;
+  summaryMarkdown: string;
+  highlights: DiscoverDigestHighlight[];
+  sourceCount: number;
+  updatedAt: string;
+}
+
+export interface AiBookPick {
   title: string;
   author: string;
-  description?: string | null;
-  coverUrl?: string | null;
-  language?: string | null;
-  format: BookFormat;
-  downloadUrl: string;
+  reason: string;
+  tags: string[];
+  description: string | null;
+  coverUrl: string | null;
+  isbn: string | null;
+  verified: boolean;
+}
+
+export interface WishlistItem {
+  id: string;
+  title: string;
+  author: string;
+  description: string | null;
+  coverUrl: string | null;
+  isbn: string | null;
+  reason: string;
+  tags: string[];
+  status: WishlistStatus;
+  source: WishlistSource;
+  createdAt: string;
 }
 
 export interface MetadataCandidate {

@@ -6,9 +6,9 @@
 | :--- | :--- |
 | **Project Name** | `ebooks-reader` |
 | **Document ID** | `DOC-01-CHARTER` |
-| **Version** | `1.0.0` |
+| **Version** | `1.1.0` |
 | **Status** | Approved |
-| **Date** | `2026-12-30` |
+| **Date** | `2027-01-01` |
 | **Owner** | Personal Knowledge Base Creator (Primary User) |
 
 ---
@@ -41,8 +41,8 @@ Digital readers today are fragmented across three separate silos:
 
 ### In Scope (V1 MVP — `v0.1.0`)
 - Single-user private cloud deployment (email allowlist, public signup disabled) with full multi-user `user_id` + RLS foundation.
-- Local drag-and-drop upload for `.epub` and text-layer `.pdf` (scanned image PDFs remain readable page-by-page without automatic OCR).
-- Online public-domain ingestion via **Gutendex (Project Gutenberg)** and custom **OPDS** catalogs, plus **Google Books / Open Library** metadata & cover enrichment.
+- Local drag-and-drop upload for `.epub` and text-layer `.pdf` (scanned image PDFs remain readable page-by-page without automatic OCR), plus **Google Books / Open Library** metadata & cover enrichment.
+- Dedicated **Discover Hub (`/discover`)** kept strictly separate from the Bookshelf: bilingual Chinese/English **Tech & AI News Feed** (built-in Hacker News & curated RSS + user-managed custom RSS feeds, external-link reading, independent news bookmarks, and on-demand cached **AI Daily Digest**) plus **AI Book Picks & Book Wishlist** (metadata-verified recommendations and manual wishlist search). *(Replaces the original `v0.1.0` Gutendex/OPDS public-domain catalog.)*
 - Unified `ReaderAdapter` (`foliate-js` for EPUB + `PDF.js` for PDF), PDF paper/sepia/dark tinting, typography controls, and cross-device reading position sync.
 - Desktop Zero-Chrome ↔ 2-Panel ↔ 3-Panel toggle; mobile/tablet touch tap-pagination, compact selection bar, and Bottom Sheet drawer.
 - 4-color highlights, notes, tags, cross-book tag aggregation, PostgreSQL full-text search, and click-to-jump with pulse animation.
@@ -78,11 +78,12 @@ Digital readers today are fragmented across three separate silos:
 | Milestone | Scope | Target Effort |
 | :--- | :--- | :--- |
 | **M0** | Project foundation, Warm Editorial design system, i18n, Supabase SQL schema & allowlist auth | 1–2 sessions |
-| **M1** | Hybrid book ingestion (Local upload, Gutendex, OPDS, metadata enrichment & bookshelf) | 1–2 sessions |
+| **M1** | Book ingestion (Local upload, Google Books / Open Library enrichment & bookshelf) | 1–2 sessions |
 | **M2** | Unified reader (`foliate-js` + `PDF.js`), PDF tinting, 3-panel toggle, highlights, tags & cross-book FTS | 2–3 sessions |
 | **M3** | On-demand client-side RAG indexing, spoiler-free AI studio, citations & multi-provider switching | 2–3 sessions |
 | **M4** | Reading analytics dashboard, yearly heatmap & mobile/tablet UX polish | 1 session |
 | **M5** | Automated tests, security/RLS audit & Vercel + Supabase production deployment verification | 1 session |
+| **M6** | Discover Hub overhaul: remove Gutendex/OPDS; add bilingual Tech/AI RSS + HN feed, custom RSS manager, independent news bookmarks, on-demand AI Daily Digest, and AI Book Picks + Wishlist | 1–2 sessions |
 
 ---
 
@@ -93,6 +94,6 @@ Digital readers today are fragmented across three separate silos:
 | **R-1** | Large EPUB/PDF parsing exceeds Vercel Serverless timeout (10s) or 4.5 MB body limit. | High | High | Upload raw files directly to Supabase Storage via signed URLs; run EPUB/PDF text extraction and chunking in the browser (`foliate-js` / `PDF.js`), then send small batches (20 chunks/request) to `/api/books/{bookId}/index`. |
 | **R-2** | Embedding dimension mismatch when user switches AI providers. | Medium | High | Lock `book_chunks.embedding` and `highlights.embedding` to Gemini `768`-dim vectors in V1; multi-provider switching in Settings applies to Chat/Summary LLMs while embeddings remain consistent unless an explicit re-index is triggered. |
 | **R-3** | `foliate-js` SSR incompatibility or bundling issues in Next.js App Router. | Medium | Medium | Isolate `foliate-js` strictly behind `next/dynamic(..., { ssr: false })` and the `ReaderAdapter` interface; pin a verified ESM distribution or vendored module under `src/lib/reader/`. |
-| **R-4** | CORS failures when fetching external OPDS catalogs or Gutendex EPUB files in browser. | High | Medium | Route all Gutendex search, OPDS XML fetching, and remote EPUB downloads through authenticated Next.js server-side proxy routes (`/api/discover/*`) with SSRF URL validation. |
+| **R-4** | CORS failures, slow third-party RSS feeds, or SSRF risks when fetching external feeds in browser. | High | Medium | Route all Hacker News and RSS/Atom fetching through authenticated Next.js server-side proxy routes (`/api/discover/*`) with SSRF URL/DNS validation, per-source timeouts, and 15-minute server-side caching. |
 | **R-5** | Free-tier Gemini API rate limits (RPM/TPM) during full-book indexing. | Medium | Medium | On-demand manual indexing + client-side batch queue (20 chunks/batch) with exponential backoff retry and resumable `index_progress` persistence. |
 | **R-6** | PDF dark/sepia CSS filters degrading readability on image-heavy pages. | Low | Medium | Apply `mix-blend-mode: multiply` for Sepia and `invert(0.88) hue-rotate(180deg)` for Dark with a quick toggle in Theme Controls to disable PDF tinting per document. |

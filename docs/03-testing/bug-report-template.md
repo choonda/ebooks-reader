@@ -17,7 +17,7 @@
   - [ ] `S4 - Low` (Visual polish, typo, minor spacing issue)
 - **Component:**
   - [ ] Auth / Middleware / RLS
-  - [ ] Bookshelf / Upload / Discover (Gutendex / OPDS)
+  - [ ] Bookshelf / Upload / Discover Hub (Tech Feed, Custom RSS, AI Book Picks & Wishlist)
   - [ ] Reader — EPUB (`foliate-js`)
   - [ ] Reader — PDF (`PDF.js` / PDF Tinting)
   - [ ] Highlights / Tags / Full-Text Search

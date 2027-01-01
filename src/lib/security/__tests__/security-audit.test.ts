@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseOpdsXml } from '@/lib/book-sources/opds';
+import { parseRssOrAtomXml } from '@/lib/discover/rss';
 
 const REPO_ROOT = path.resolve(__dirname, '../../../..');
 
@@ -13,7 +13,7 @@ const SERVER_ONLY_SECRETS = [
   'OPENROUTER_API_KEY',
 ];
 
-const EXPECTED_RLS_TABLES = [
+const EXPECTED_CORE_RLS_TABLES = [
   'user_settings',
   'books',
   'book_chunks',
@@ -23,6 +23,13 @@ const EXPECTED_RLS_TABLES = [
   'ai_conversations',
   'ai_messages',
   'reading_sessions',
+];
+
+const EXPECTED_DISCOVER_RLS_TABLES = [
+  'discover_feed_sources',
+  'discover_bookmarks',
+  'discover_digests',
+  'wishlist_items',
 ];
 
 function collectFiles(dir: string, exts: string[]): string[] {
@@ -39,7 +46,7 @@ function collectFiles(dir: string, exts: string[]): string[] {
   return results;
 }
 
-describe('Security, RLS, Secret Hygiene & Fixture Audit (M5.2, TC-SEC-02)', () => {
+describe('Security, RLS, Secret Hygiene & Fixture Audit (M5.2, M6, TC-SEC-02)', () => {
   it('enforces strict .gitignore exclusions for env secrets and build outputs', () => {
     const gitignore = fs.readFileSync(path.join(REPO_ROOT, '.gitignore'), 'utf8');
     expect(gitignore).toContain('.env');
@@ -48,20 +55,30 @@ describe('Security, RLS, Secret Hygiene & Fixture Audit (M5.2, TC-SEC-02)', () =
     expect(gitignore).toContain('.next/');
   });
 
-  it('enables RLS on all 9 database tables, books Storage bucket, and enforces spoiler-free RPC cap', () => {
-    const sql = fs.readFileSync(
+  it('enables RLS on all 13 database tables, books Storage bucket, and enforces spoiler-free RPC cap', () => {
+    const initialSql = fs.readFileSync(
       path.join(REPO_ROOT, 'supabase/migrations/0001_initial_schema.sql'),
       'utf8'
     );
+    const discoverSql = fs.readFileSync(
+      path.join(REPO_ROOT, 'supabase/migrations/0003_discover_feed_and_wishlist.sql'),
+      'utf8'
+    );
 
-    for (const table of EXPECTED_RLS_TABLES) {
-      expect(sql).toContain(`ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`);
+    for (const table of EXPECTED_CORE_RLS_TABLES) {
+      expect(initialSql).toContain(`ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`);
     }
 
-    expect(sql).toContain("bucket_id = 'books'");
-    expect(sql).toContain("(storage.foldername(name))[1] = auth.uid()::text");
-    expect(sql).toContain('p_max_progress IS NULL OR bc.progress_pct <= p_max_progress');
-    expect(sql).toContain('SECURITY INVOKER');
+    for (const table of EXPECTED_DISCOVER_RLS_TABLES) {
+      expect(discoverSql).toContain(
+        `ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`
+      );
+    }
+
+    expect(initialSql).toContain("bucket_id = 'books'");
+    expect(initialSql).toContain("(storage.foldername(name))[1] = auth.uid()::text");
+    expect(initialSql).toContain('p_max_progress IS NULL OR bc.progress_pct <= p_max_progress');
+    expect(initialSql).toContain('SECURITY INVOKER');
   });
 
   it('TC-SEC-02: zero server-only secret names appear in client components or compiled .next/static chunks', () => {
@@ -74,7 +91,6 @@ describe('Security, RLS, Secret Hygiene & Fixture Audit (M5.2, TC-SEC-02)', () =
       const content = fs.readFileSync(file, 'utf8');
       for (const secret of SERVER_ONLY_SECRETS) {
         if (secret === 'GOOGLE_GENERATIVE_AI_API_KEY') {
-          // Only allow referencing env var names inside SetupBanner/messages copy, never process.env access
           expect(content).not.toContain(`process.env.${secret}`);
         } else {
           expect(content).not.toContain(`process.env.${secret}`);
@@ -96,15 +112,14 @@ describe('Security, RLS, Secret Hygiene & Fixture Audit (M5.2, TC-SEC-02)', () =
     }
   });
 
-  it('verifies all required M5.1 QA fixtures exist and sample-opds.xml parses cleanly', () => {
+  it('verifies all required QA fixtures exist and sample-rss.xml parses cleanly', () => {
     const fixturesDir = path.join(REPO_ROOT, 'tests/fixtures');
     const requiredFixtures = [
       'sample-en.epub',
       'sample-zh.epub',
       'sample-text.pdf',
       'sample-scanned.pdf',
-      'sample-opds.xml',
-      'mock-gutendex.json',
+      'sample-rss.xml',
       'mock-google-books.json',
     ];
 
@@ -114,10 +129,15 @@ describe('Security, RLS, Secret Hygiene & Fixture Audit (M5.2, TC-SEC-02)', () =
       expect(fs.statSync(fullPath).size).toBeGreaterThan(0);
     }
 
-    const xml = fs.readFileSync(path.join(fixturesDir, 'sample-opds.xml'), 'utf8');
-    const parsed = parseOpdsXml(xml, 'https://catalog.example.org/feeds/opds.xml');
-    expect(parsed.feedTitle).toBe('Warm Editorial Sample OPDS Catalog');
-    expect(parsed.navigationLinks.length).toBeGreaterThanOrEqual(2);
+    const xml = fs.readFileSync(path.join(fixturesDir, 'sample-rss.xml'), 'utf8');
+    const parsed = parseRssOrAtomXml(xml, {
+      sourceId: 'fixture',
+      sourceName: 'Sample Tech & AI Feed',
+      language: 'en',
+      category: 'tech',
+      baseUrl: 'https://tech.example.org/rss.xml',
+    });
+    expect(parsed.feedTitle).toBe('Sample Tech & AI Feed');
     expect(parsed.items).toHaveLength(2);
   });
 });

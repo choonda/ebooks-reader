@@ -14,16 +14,21 @@
 
 ## 2. Adding Books to Your Library
 
-### Option A: Upload Local EPUB or PDF
+### Uploading Local EPUB or PDF
 1. Open **Bookshelf (`/library`)**.
 2. Drag and drop any DRM-free `.epub` or `.pdf` file (up to 100 MB) onto the upload dropzone—or click **Upload**.
 3. The app extracts the embedded cover and title automatically and adds the book to your shelf immediately (with `0` AI tokens spent).
 4. Optional: Click the `...` menu on any book card → **Edit Metadata** → **Auto-Enrich** to pull cleaner covers and descriptions from Google Books or Open Library.
 
-### Option B: Import Online Public-Domain Books
-1. Open **Discover (`/discover`)**.
-2. **Project Gutenberg (Gutendex) tab:** Search by title, author, or language and click **Import to Library**.
-3. **OPDS Catalog tab:** Paste any public OPDS feed URL (e.g., Standard Ebooks or Feedbooks public domain), browse collections, and click **Import**.
+### Using the Discover Hub (`/discover` — Strictly Separate from Bookshelf)
+1. **Tech & AI News Feed tab:**
+   - Browse bilingual English & Chinese tech, AI, engineering, and product feeds (Hacker News, The Verge, Ars Technica, OpenAI Blog, 少数派, 阮一峰科技爱好者周刊, 36氪).
+   - Click any headline to read the original article in a new tab (news never clutters your Bookshelf).
+   - Use the **Bookmark** icon to save interesting articles in `/discover`'s independent Bookmarks view, or open **Manage Sources** to toggle built-in feeds and add/remove custom RSS/Atom URLs.
+   - Click **Generate Daily Digest** on demand to synthesize today's bilingual headlines into 5–8 clickable takeaways in your active language (cached for the day).
+2. **AI Book Picks & Wishlist tab:**
+   - Pick preset topic tags or type what you feel like reading (optionally checking **Use my bookshelf tastes**) to get AI book recommendations enriched with real Google Books / Open Library covers and descriptions.
+   - Click **Add to Wishlist** on any recommendation—or use the manual **Search Books** box—to manage books you want to read later (`Want` / `Acquired`) separately from your owned files.
 
 ---
 

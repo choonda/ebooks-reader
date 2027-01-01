@@ -40,7 +40,7 @@ test.describe('ebooks-reader E2E & Responsive Smoke Suite', () => {
     page,
   }) => {
     const routes = [
-      { path: '/discover', heading: /在线书库发现/ },
+      { path: '/discover', heading: /探索发现/ },
       { path: '/notes', heading: /划线、标签与跨书检索/ },
       { path: '/chat', heading: /全库 AI 知识问答/ },
       { path: '/stats', heading: /阅读统计与年度热力图/ },

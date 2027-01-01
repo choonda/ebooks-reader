@@ -5,7 +5,7 @@
 | Field | Value |
 | :--- | :--- |
 | **Document ID** | `DOC-02-API` |
-| **Version** | `1.0.0` |
+| **Version** | `1.1.0` |
 | **Base URL** | `/api` (same-origin Next.js App Router Route Handlers) |
 | **Machine Spec** | [`openapi.yaml`](./openapi.yaml) |
 
@@ -43,14 +43,14 @@ All `4xx` and `5xx` responses return a consistent JSON structure:
 | `400` | `VALIDATION_ERROR` | `zod` schema validation failure on query or JSON body |
 | `400` | `UNSUPPORTED_FORMAT` | File is not `.epub` or `.pdf` |
 | `400` | `FILE_TOO_LARGE` | File exceeds 100 MB limit |
-| `400` | `SSRF_BLOCKED` | OPDS or remote import URL targets private/loopback/invalid host |
+| `400` | `SSRF_BLOCKED` | Custom RSS feed URL targets private/loopback/invalid host |
 | `400` | `EMPTY_TEXT_LAYER` | Indexed PDF contains zero extractable characters (scanned PDF) |
 | `401` | `UNAUTHORIZED` | Missing or expired Supabase Auth session |
 | `403` | `FORBIDDEN` | Authenticated email not in `ALLOWED_EMAILS` or RLS denied |
 | `404` | `NOT_FOUND` | Book, highlight, tag, or conversation does not exist for current user |
 | `409` | `CONFLICT` | Duplicate tag name or concurrent indexing conflict |
-| `429` | `UPSTREAM_RATE_LIMIT` | Upstream Gemini/LLM or book catalog returned HTTP 429 |
-| `502` | `UPSTREAM_ERROR` | Gutendex, OPDS, Google Books, Open Library, or LLM provider error |
+| `429` | `UPSTREAM_RATE_LIMIT` | Upstream Gemini/LLM or external feed/metadata provider returned HTTP 429 |
+| `502` | `UPSTREAM_ERROR` | RSS/HN feed, Google Books, Open Library, or LLM provider error |
 | `503` | `SERVICE_UNCONFIGURED` | Missing required Supabase or AI provider API key in server env |
 
 ---
@@ -92,12 +92,25 @@ All `4xx` and `5xx` responses return a consistent JSON structure:
 | `POST` | `/api/books/{bookId}/index` | Upsert a batch of `<= 20` client-extracted chunks, embed via Gemini (`768`-dim), update `index_progress` & `index_status` |
 | `DELETE` | `/api/books/{bookId}/index` | Delete all `book_chunks` for the book and reset `index_status = 'none'`, `index_progress = 0` |
 
-### 4.3 Online Discovery (Gutendex & OPDS)
+### 4.3 Discover Hub (Tech/AI News Feed, Bookmarks, Daily Digest, AI Book Picks & Wishlist)
 | Method | Path | Purpose |
 | :--- | :--- | :--- |
-| `GET` | `/api/discover/gutendex` | Proxy Gutendex search (`q`, `languages`, `page`) returning normalized catalog items |
-| `GET` | `/api/discover/opds` | SSRF-guarded fetch & XML parse of user-provided `url` returning navigation links & downloadable entries |
-| `POST` | `/api/discover/import` | Server-side SSRF-guarded download of remote `.epub`/`.pdf` + cover into Supabase Storage and `books` table |
+| `GET` | `/api/discover/feed` | Aggregate enabled built-in + custom RSS/HN sources (`lang=all\|zh\|en`, `sourceId`, `q`, `refresh=1`) with 15-min server cache and merged `bookmarked` state |
+| `GET` | `/api/discover/sources` | List built-in presets (merged with user toggles) and user custom RSS feeds |
+| `POST` | `/api/discover/sources` | Add a custom RSS/Atom feed (`url`, optional `name`, `language`, `category`); validates via SSRF guard + live XML probe |
+| `PATCH` | `/api/discover/sources/{sourceId}` | Toggle `enabled` or update `name`/`language` for a built-in or custom feed source |
+| `DELETE` | `/api/discover/sources/{sourceId}` | Delete a user-added custom feed source (built-in presets reject deletion with `400`) |
+| `GET` | `/api/discover/bookmarks` | List user's independent news bookmarks (`discover_bookmarks`) |
+| `POST` | `/api/discover/bookmarks` | Bookmark a news article by URL (idempotent upsert, separate from `books`) |
+| `DELETE` | `/api/discover/bookmarks/{bookmarkId}` | Remove a saved news bookmark |
+| `GET` | `/api/discover/digest` | Fetch cached AI Daily Digest for (`date`, `locale`), returning `{ digest: null }` if not yet generated (zero automatic LLM calls) |
+| `POST` | `/api/discover/digest` | On-demand generate (or `force: true` regenerate) today's AI Daily Digest in active UI language and cache in `discover_digests` |
+| `POST` | `/api/discover/book-picks` | Generate 5–6 AI book recommendations from `topics[]`, optional `prompt`, and optional `includeBookshelf`, enriched concurrently via Google Books / Open Library |
+| `GET` | `/api/discover/book-search` | Search Google Books / Open Library (`q`, `isbn`) for manually adding books to the Wishlist |
+| `GET` | `/api/wishlist` | List wishlist items filtered by `status` (`all` \| `want` \| `acquired`) |
+| `POST` | `/api/wishlist` | Add a book to `wishlist_items` (`title`, `author`, `description`, `coverUrl`, `isbn`, `reason`, `tags`, `source`) |
+| `PATCH` | `/api/wishlist/{itemId}` | Update wishlist `status` (`want` \| `acquired`), `reason`, or `tags` |
+| `DELETE` | `/api/wishlist/{itemId}` | Delete a wishlist item |
 
 ### 4.4 Highlights, Tags & Cross-Book Search
 | Method | Path | Purpose |

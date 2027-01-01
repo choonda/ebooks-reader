@@ -5,9 +5,9 @@
 | Field | Value |
 | :--- | :--- |
 | **Document ID** | `DOC-02-SDD` |
-| **Version** | `1.0.0` |
+| **Version** | `1.1.0` |
 | **Status** | Approved |
-| **Date** | `2026-12-30` |
+| **Date** | `2027-01-01` |
 
 ---
 
@@ -29,7 +29,7 @@ flowchart TB
 
     subgraph Backend["Next.js Route Handlers (Serverless API)"]
         BooksAPI["Books & Signed Storage URL API"]
-        DiscoverAPI["Gutendex / OPDS SSRF-Safe Proxy"]
+        DiscoverAPI["Discover Feed, Custom RSS, Digest, Book Picks & Wishlist API"]
         NotesAPI["Highlights, Tags & FTS Search API"]
         AIAPI["AI Studio Streaming API (Vercel AI SDK)"]
         StatsAPI["Reading Heartbeat & Analytics API"]
@@ -45,15 +45,17 @@ flowchart TB
     subgraph External["External APIs"]
         Gemini["Google Gemini (Default Chat + 768-dim Embeddings)"]
         AltLLMs["OpenAI / DeepSeek / OpenRouter (Switchable Chat)"]
-        BookCatalogs["Gutendex / OPDS Feeds / Google Books / Open Library"]
+        ExternalFeeds["Hacker News / Curated & Custom RSS Feeds / Google Books / Open Library"]
     end
 
     Browser --> Frontend
     Frontend --> Backend
     Frontend --> SupaStorage
     Backend --> Supabase
-    DiscoverAPI --> BookCatalogs
-    BooksAPI --> BookCatalogs
+    DiscoverAPI --> ExternalFeeds
+    DiscoverAPI --> Gemini
+    DiscoverAPI --> AltLLMs
+    BooksAPI --> ExternalFeeds
     AIAPI --> Gemini
     AIAPI --> AltLLMs
 ```
@@ -72,7 +74,7 @@ flowchart TB
 | **Reader Abstraction** | `ReaderAdapter` (`src/lib/reader/adapter.ts`) | Format-agnostic API (`goTo`, `flashHighlight`, `renderHighlights`, `applyTheme`, `extractChunks`) |
 | **Persistence & Auth** | Supabase (`@supabase/ssr`, `@supabase/supabase-js`) | Cookie-based auth session, RLS-protected PostgreSQL, `pgvector`, signed Storage URLs |
 | **AI Orchestration** | Vercel AI SDK (`ai`, `@ai-sdk/google`, `@ai-sdk/openai`) | Streaming SSE chat/explain/summarize/catch-up, provider factory, 768-dim Gemini embeddings |
-| **Validation & Parsing** | `zod`, `fast-xml-parser` | Strict API input validation, OPDS Atom/XML parsing |
+| **Validation & Parsing** | `zod`, `fast-xml-parser` | Strict API input validation, RSS 2.0 / Atom XML feed parsing |
 
 ---
 
@@ -133,10 +135,10 @@ sequenceDiagram
 
 1. **RLS-First Multi-Tenant Isolation:** All database queries from Next.js Route Handlers execute using the user's authenticated Supabase cookie session (`createServerClient` with anon key) so PostgreSQL RLS (`auth.uid() = user_id`) is always enforced—never bypassing RLS with `SUPABASE_SERVICE_ROLE_KEY` in normal request handlers.
 2. **Allowlist Gate:** Middleware + Auth callback verify `user.email` against `ALLOWED_EMAILS` (case-insensitive trimmed list) during V1 private mode.
-3. **SSRF Protection (`src/lib/security/ssrf.ts`):** Any user-provided OPDS URL or remote import link must:
+3. **SSRF Protection (`src/lib/security/ssrf.ts`):** Any user-provided custom RSS/Atom feed URL must:
    - Use `http:` or `https:` protocol only.
    - Resolve DNS and reject loopback (`127.0.0.0/8`, `::1`), RFC1918 private networks (`10/8`, `172.16/12`, `192.168/16`), link-local/cloud metadata (`169.254.0.0/16`, `fe80::/10`), and carrier-grade NAT (`100.64/10`).
-   - Enforce `100 MB` streaming download cap and `15s` fetch timeout.
+   - Enforce response payload cap and per-source fetch timeout (`10s–15s`).
 4. **Serverless Timeout Safety:** Raw files upload directly from browser to Supabase Storage via signed URLs; EPUB/PDF parsing runs client-side; indexing sends `<= 20` chunks per request (`< 4s` per invocation).
 5. **Graceful Unconfigured Mode:** A shared config inspector (`src/lib/env.ts`) detects missing Supabase or AI keys and renders a friendly setup checklist banner rather than throwing unhandled 500 errors.
 
@@ -152,7 +154,7 @@ sequenceDiagram
        │                                           ├── Authenticated RLS SQL / RPC ──▶ [ Supabase PostgreSQL + pgvector ]
        │                                           ├── Auth Session Validation     ──▶ [ Supabase Auth ]
        │                                           ├── AI Streaming & Embeddings   ──▶ [ Gemini / OpenAI / DeepSeek / OpenRouter ]
-       │                                           └── SSRF-Guarded Proxy          ──▶ [ Gutendex / OPDS / Google Books / Open Library ]
+       │                                           └── SSRF-Guarded Proxy          ──▶ [ Hacker News / RSS Feeds / Google Books / Open Library ]
        │
        └── Direct Signed URL Upload/Download ───────────────────────────────────────▶ [ Supabase Storage (books bucket) ]
 ```
@@ -179,7 +181,9 @@ ebooks-reader/
 │   └── en.json                                  # English UI strings
 ├── supabase/
 │   └── migrations/
-│       └── 0001_initial_schema.sql              # Tables, RLS, Storage bucket policies, pgvector HNSW, FTS & RPCs
+│       ├── 0001_initial_schema.sql              # Core 9 tables, RLS, Storage bucket policies, pgvector HNSW, FTS & RPCs
+│       ├── 0002_reading_session_heartbeat_rpc.sql # Atomic daily reading duration upsert RPC
+│       └── 0003_discover_feed_and_wishlist.sql  # discover_feed_sources, discover_bookmarks, discover_digests, wishlist_items + RLS
 └── src/
     ├── middleware.ts                            # Auth session refresh + allowlist protection + locale cookie
     ├── app/
@@ -192,7 +196,7 @@ ebooks-reader/
     │   │   ├── layout.tsx                       # Responsive shell (desktop sidebar + mobile bottom nav)
     │   │   ├── page.tsx                         # Redirects to /library
     │   │   ├── library/page.tsx                 # Bookshelf grid, status/format/index filters, drag-drop upload
-    │   │   ├── discover/page.tsx                # Gutendex & OPDS online book discovery & one-click import
+    │   │   ├── discover/page.tsx                # Discover Hub: Tech/AI News Feed + AI Book Picks & Wishlist (2 Tabs)
     │   │   ├── notes/page.tsx                   # Cross-book highlights, tag filter & cross-book FTS search
     │   │   ├── chat/page.tsx                    # Cross-library global RAG chat studio
     │   │   ├── stats/page.tsx                   # Reading metrics cards & 365-day heatmap
@@ -210,9 +214,19 @@ ebooks-reader/
     │       │       ├── enrich/route.ts          # POST Google Books / Open Library metadata lookup
     │       │       └── index/route.ts           # POST batch chunk embedding upsert, DELETE reset index
     │       ├── discover/
-    │       │   ├── gutendex/route.ts            # GET Gutendex proxy search
-    │       │   ├── opds/route.ts                # GET SSRF-guarded OPDS Atom/XML proxy parser
-    │       │   └── import/route.ts              # POST server-side download & import to Supabase Storage
+    │       │   ├── feed/route.ts                # GET aggregated bilingual HN + RSS feed (15m cache)
+    │       │   ├── sources/
+    │       │   │   ├── route.ts                 # GET list sources, POST add SSRF-checked custom RSS
+    │       │   │   └── [sourceId]/route.ts      # PATCH toggle/rename source, DELETE custom source
+    │       │   ├── bookmarks/
+    │       │   │   ├── route.ts                 # GET news bookmarks, POST bookmark article
+    │       │   │   └── [bookmarkId]/route.ts    # DELETE news bookmark
+    │       │   ├── digest/route.ts              # GET cached daily digest, POST on-demand AI digest
+    │       │   ├── book-picks/route.ts          # POST AI book recommendations + metadata enrichment
+    │       │   └── book-search/route.ts         # GET Google Books / Open Library search for wishlist
+    │       ├── wishlist/
+    │       │   ├── route.ts                     # GET list wishlist, POST create wishlist item
+    │       │   └── [itemId]/route.ts            # PATCH status/reason/tags, DELETE wishlist item
     │       ├── highlights/
     │       │   ├── route.ts                     # GET list (by book/tag), POST create (+ embed)
     │       │   └── [highlightId]/route.ts       # PATCH note/color/tags (+ re-embed), DELETE highlight
@@ -245,8 +259,10 @@ ebooks-reader/
     │   │   ├── MetadataEnrichModal.tsx          # Edit metadata + Google Books / Open Library search
     │   │   └── IndexProgressModal.tsx           # Client-side indexing queue progress, pause & retry
     │   ├── discover/
-    │   │   ├── GutendexBrowser.tsx              # Search & one-click import from Project Gutenberg
-    │   │   └── OpdsBrowser.tsx                  # Custom OPDS catalog navigator & importer
+    │   │   ├── TechFeedView.tsx                 # Bilingual Tech/AI feed, filters, bookmarks toggle & external links
+    │   │   ├── FeedSourceManagerModal.tsx       # Built-in toggles + custom RSS subscription manager
+    │   │   ├── DailyDigestCard.tsx              # On-demand cached AI Daily Digest card
+    │   │   └── BookPicksAndWishlistView.tsx     # Top: AI Book Picks; Bottom: Wishlist (AI + manual search)
     │   ├── reader/
     │   │   ├── ReaderShell.tsx                  # Zero-Chrome ↔ 2-Panel ↔ 3-Panel + mobile Bottom Sheet orchestrator
     │   │   ├── FoliateReaderView.tsx            # foliate-js EPUB renderer (dynamic ssr:false)
@@ -275,7 +291,7 @@ ebooks-reader/
     │   │   └── middleware.ts                    # Session refresh helper
     │   ├── security/
     │   │   ├── allowlist.ts                     # ALLOWED_EMAILS checker
-    │   │   └── ssrf.ts                          # URL/DNS SSRF validator for OPDS & remote imports
+    │   │   └── ssrf.ts                          # URL/DNS SSRF validator for custom RSS feeds
     │   ├── reader/
     │   │   ├── adapter.ts                       # ReaderAdapter TypeScript interface
     │   │   ├── locator.ts                       # Locator encode/decode & validation
@@ -288,9 +304,13 @@ ebooks-reader/
     │   │   ├── prompts.ts                       # Grounded citation, spoiler-free Catch Me Up & summary prompts
     │   │   └── citations.ts                     # [cite:<id>] parser & citation manifest builder
     │   ├── book-sources/
-    │   │   ├── gutendex.ts                      # Gutendex API client & mapper
-    │   │   ├── opds.ts                          # Atom/XML OPDS feed parser
-    │   │   └── metadata.ts                      # Google Books + Open Library enrichment client
+    │   │   └── metadata.ts                      # Google Books + Open Library enrichment & wishlist search client
+    │   ├── discover/
+    │   │   ├── presets.ts                       # Built-in bilingual HN + tech RSS presets
+    │   │   ├── rss.ts                           # SSRF-guarded RSS 2.0 / Atom XML parser (fast-xml-parser)
+    │   │   ├── hackernews.ts                    # Hacker News official Firebase API client
+    │   │   ├── aggregator.ts                    # Concurrent feed aggregation + 15-min TTL cache
+    │   │   └── ai-discover.ts                   # On-demand Daily Digest & metadata-verified AI Book Picks
     │   └── api/
     │       ├── errors.ts                        # Standard error envelope & AppError class
     │       └── schemas.ts                       # Shared zod request/response schemas
