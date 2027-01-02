@@ -132,7 +132,7 @@ export function createChatModel(options: ChatModelOptions): ChatModelHandle {
       baseURL: options.customBaseUrl?.trim() || OPENROUTER_DEFAULT_BASE_URL,
       headers: {
         'HTTP-Referer': 'https://ebooks-reader.vercel.app',
-        'X-Title': 'ebooks-reader',
+        'X-Title': 'booki',
       },
     });
     return {

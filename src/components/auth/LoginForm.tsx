@@ -324,11 +324,17 @@ export function LoginForm({ readiness, initialError, nextPath }: LoginFormProps)
             )}
           </CardContent>
 
-          <CardFooter className="justify-center border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 py-3.5">
+          <CardFooter className="flex-col gap-1.5 justify-center border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/50 py-3.5">
             <p className="inline-flex items-center gap-1.5 text-[11px] text-[var(--ink-secondary)]">
               <ShieldCheck className="size-3.5 text-[var(--accent-primary)]" />
               <span>{t('auth.securityNote')}</span>
             </p>
+            <Link
+              href="/privacy"
+              className="text-[11px] text-[var(--ink-secondary)] underline-offset-2 hover:text-[var(--ink-primary)] hover:underline"
+            >
+              Privacy Policy · 隐私权政策
+            </Link>
           </CardFooter>
         </Card>
       </main>

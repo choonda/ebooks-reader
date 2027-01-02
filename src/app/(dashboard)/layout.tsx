@@ -40,7 +40,7 @@ export default async function DashboardLayout({
               <BookOpenText className="size-4" />
             </div>
             <span className="truncate font-serif text-base font-semibold tracking-tight">
-              ebooks-reader
+              booki
             </span>
           </Link>
 

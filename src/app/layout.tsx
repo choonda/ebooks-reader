@@ -34,9 +34,12 @@ const notoSerifSC = Noto_Serif_SC({
 });
 
 export const metadata: Metadata = {
-  title: 'ebooks-reader — Personal Ebook Knowledge Base & AI Co-Reading Studio',
+  title: 'booki — Personal Ebook Knowledge Base & AI Co-Reading Studio',
   description:
     'A warm-editorial personal ebook library with EPUB/PDF reading, paper tinting, multi-color highlights, cross-book FTS search, and spoiler-free AI co-reading.',
+  verification: {
+    google: 'nDwYnFwZw1PcrCL6BLmRv1UXGgqbF3fFwGhUAlDBc2I',
+  },
 };
 
 export const viewport: Viewport = {
