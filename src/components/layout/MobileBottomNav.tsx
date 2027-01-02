@@ -1,13 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   BarChart3,
   BookMarked,
   Compass,
   Highlighter,
+  Loader2,
   Sparkles,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -20,6 +21,33 @@ const MOBILE_TABS = [
   { href: '/chat', key: 'chat', icon: Sparkles },
   { href: '/stats', key: 'stats', icon: BarChart3 },
 ] as const;
+
+function MobileTabContent({
+  icon: Icon,
+  label,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+}) {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      {pending ? (
+        <Loader2 className="size-4.5 animate-spin text-[var(--accent-primary)]" />
+      ) : (
+        <Icon className="size-4.5" />
+      )}
+      <span
+        className={cn(
+          'max-w-full truncate px-1',
+          pending && 'text-[var(--accent-primary)]'
+        )}
+      >
+        {label}
+      </span>
+    </>
+  );
+}
 
 export function MobileBottomNav() {
   const pathname = usePathname();
@@ -37,15 +65,15 @@ export function MobileBottomNav() {
             <Link
               key={href}
               href={href}
+              prefetch
               className={cn(
-                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium transition-colors',
+                'flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium transition-colors active:scale-95',
                 active
                   ? 'text-[var(--accent-primary)]'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               )}
             >
-              <Icon className="size-4.5" />
-              <span className="max-w-full truncate px-1">{t(key)}</span>
+              <MobileTabContent icon={Icon} label={t(key)} />
             </Link>
           );
         })}

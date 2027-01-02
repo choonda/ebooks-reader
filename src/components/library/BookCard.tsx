@@ -1,8 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
-import { BookOpen, Pencil, Sparkles, Trash2 } from 'lucide-react';
+import Link, { useLinkStatus } from 'next/link';
+import { BookOpen, Loader2, Pencil, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,20 @@ function getCoverStyle(seed: string): string {
     hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
   }
   return SPINE_GRADIENTS[hash % SPINE_GRADIENTS.length];
+}
+
+function OpenReaderContent({ label }: { label: string }) {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      {pending ? (
+        <Loader2 className="size-3.5 shrink-0 animate-spin" />
+      ) : (
+        <BookOpen className="size-3.5 shrink-0" />
+      )}
+      <span className="truncate">{label}</span>
+    </>
+  );
 }
 
 export function BookCard({
@@ -204,8 +218,9 @@ export function BookCard({
         <div className="mt-3 flex items-center justify-between gap-1 border-t border-[var(--border-subtle)] pt-2.5 sm:mt-4 sm:gap-1.5 sm:pt-3">
           <Button asChild size="sm" variant="secondary" className="min-w-0 flex-1 px-2 text-xs sm:px-3">
             <Link href={`/read/${book.id}`}>
-              <BookOpen className="size-3.5 shrink-0" />
-              <span className="truncate">{progressPercent > 0 ? t('resumeReader') : t('openReader')}</span>
+              <OpenReaderContent
+                label={progressPercent > 0 ? t('resumeReader') : t('openReader')}
+              />
             </Link>
           </Button>
 

@@ -5,7 +5,7 @@ import {
   mapHighlightRow,
   type HighlightRow,
 } from '@/lib/notes/mapper';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, getServerUser } from '@/lib/supabase/server';
 import type { Highlight, Tag } from '@/types/domain';
 
 interface TagQueryRow {
@@ -22,12 +22,10 @@ export default async function NotesPage() {
 
   if (supabaseConfigured) {
     try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getServerUser();
 
       if (user) {
+        const supabase = await createClient();
         const [{ data: hlRows }, { data: tagRows }] = await Promise.all([
           supabase
             .from('highlights')

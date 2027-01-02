@@ -1,9 +1,19 @@
+import { cache } from 'react';
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { AppError } from '@/lib/api/errors';
 import { getSupabasePublicConfig } from '@/lib/env';
 import { assertEmailAllowed } from '@/lib/security/allowlist';
+import {
+  VERIFIED_USER_EMAIL_HEADER,
+  VERIFIED_USER_ID_HEADER,
+} from '@/lib/supabase/middleware';
+
+export interface ServerUserSummary {
+  id: string;
+  email: string | null;
+}
 
 export async function createClient(): Promise<SupabaseClient> {
   const config = getSupabasePublicConfig();
@@ -34,6 +44,36 @@ export async function createClient(): Promise<SupabaseClient> {
     },
   });
 }
+
+/**
+ * Per-request memoized user identity for Server Components (layouts & pages).
+ * Reuses the identity already verified by middleware to avoid duplicate Supabase Auth
+ * round-trips on every navigation; falls back to `supabase.auth.getUser()` if unavailable.
+ */
+export const getServerUser = cache(async (): Promise<ServerUserSummary | null> => {
+  try {
+    const headerStore = await headers();
+    const verifiedId = headerStore.get(VERIFIED_USER_ID_HEADER);
+    if (verifiedId) {
+      return {
+        id: verifiedId,
+        email: headerStore.get(VERIFIED_USER_EMAIL_HEADER) || null,
+      };
+    }
+  } catch {
+    // Fallback when invoked outside a Next.js request context.
+  }
+
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    return user ? { id: user.id, email: user.email ?? null } : null;
+  } catch {
+    return null;
+  }
+});
 
 export async function requireAuthenticatedContext(): Promise<{
   supabase: SupabaseClient;

@@ -7,7 +7,7 @@ import {
   type BookStatRow,
   type SessionDurationRow,
 } from '@/lib/stats/aggregate';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, getServerUser } from '@/lib/supabase/server';
 
 export default async function StatsPage() {
   const t = await getTranslations('stats');
@@ -19,12 +19,10 @@ export default async function StatsPage() {
 
   if (supabaseConfigured) {
     try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getServerUser();
 
       if (user) {
+        const supabase = await createClient();
         const [{ data: sessionRows }, { data: bookRows }, { count }] =
           await Promise.all([
             supabase

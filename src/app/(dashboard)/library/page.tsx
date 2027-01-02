@@ -5,7 +5,7 @@ import {
   type BookRow,
 } from '@/lib/books/mapper';
 import { isSupabaseConfigured } from '@/lib/env';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, getServerUser } from '@/lib/supabase/server';
 import type { Book } from '@/types/domain';
 
 export default async function LibraryPage() {
@@ -14,12 +14,10 @@ export default async function LibraryPage() {
 
   if (supabaseConfigured) {
     try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getServerUser();
 
       if (user) {
+        const supabase = await createClient();
         const { data } = await supabase
           .from('books')
           .select(BOOK_SELECT_COLUMNS)

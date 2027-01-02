@@ -1,6 +1,6 @@
 import { GlobalChatView } from '@/components/ai/GlobalChatView';
 import { isSupabaseConfigured } from '@/lib/env';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, getServerUser } from '@/lib/supabase/server';
 import type { Conversation, ConversationScope } from '@/types/domain';
 
 interface ConversationRow {
@@ -17,12 +17,10 @@ export default async function ChatPage() {
 
   if (supabaseConfigured) {
     try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getServerUser();
 
       if (user) {
+        const supabase = await createClient();
         const { data } = await supabase
           .from('ai_conversations')
           .select('id, scope, book_id, title, updated_at')

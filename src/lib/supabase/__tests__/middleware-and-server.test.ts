@@ -83,4 +83,32 @@ describe('Supabase Auth Middleware Guard (TC-AUTH-01, TC-AUTH-02)', () => {
     expect(res.status).toBe(200);
     expect(res.cookies.get('ebooks_locale')?.value).toBe('zh');
   });
+
+  it('skips duplicate middleware auth lookup for /api/* in public mode and strips spoofed headers', async () => {
+    delete process.env.ALLOWED_EMAILS;
+
+    const req = new NextRequest('http://localhost:3000/api/books', {
+      headers: {
+        'x-booki-user-id': 'spoofed-id',
+        'x-booki-user-email': 'spoofed@example.com',
+      },
+    });
+    const res = await updateSession(req);
+
+    expect(res.status).toBe(200);
+    expect(mockGetUser).not.toHaveBeenCalled();
+  });
+
+  it('skips auth lookup on public fast paths (/api/health and /privacy)', async () => {
+    const healthRes = await updateSession(
+      new NextRequest('http://localhost:3000/api/health')
+    );
+    const privacyRes = await updateSession(
+      new NextRequest('http://localhost:3000/privacy')
+    );
+
+    expect(healthRes.status).toBe(200);
+    expect(privacyRes.status).toBe(200);
+    expect(mockGetUser).not.toHaveBeenCalled();
+  });
 });

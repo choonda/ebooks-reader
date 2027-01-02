@@ -1,7 +1,7 @@
 import { SettingsView } from '@/components/settings/SettingsView';
 import { getAvailableAiProviders, isSupabaseConfigured } from '@/lib/env';
 import { DEFAULT_LOCALE, normalizeLocale } from '@/lib/i18n/config';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, getServerUser } from '@/lib/supabase/server';
 import {
   DEFAULT_THEME_PREFS,
   type AiProvider,
@@ -24,11 +24,9 @@ export default async function SettingsPage() {
   let row: UserSettingsRow | null = null;
   if (supabaseConfigured) {
     try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+      const user = await getServerUser();
       if (user) {
+        const supabase = await createClient();
         const { data } = await supabase
           .from('user_settings')
           .select('locale, theme_prefs, ai_provider, ai_model, custom_base_url')

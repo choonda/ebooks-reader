@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
@@ -9,6 +9,7 @@ import {
   BookOpenText,
   Compass,
   Highlighter,
+  Loader2,
   LogIn,
   LogOut,
   Settings,
@@ -34,6 +35,28 @@ const NAV_ITEMS = [
   { href: '/stats', key: 'stats', icon: BarChart3 },
   { href: '/settings', key: 'settings', icon: Settings },
 ] as const;
+
+function SidebarNavItemContent({
+  icon: Icon,
+  label,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+}) {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      {pending ? (
+        <Loader2 className="size-4 shrink-0 animate-spin text-[var(--accent-primary)]" />
+      ) : (
+        <Icon className="size-4 shrink-0" />
+      )}
+      <span className={cn('truncate', pending && 'text-[var(--accent-primary)]')}>
+        {label}
+      </span>
+    </>
+  );
+}
 
 export function AppSidebar({ userEmail, supabaseConfigured }: AppSidebarProps) {
   const pathname = usePathname();
@@ -78,15 +101,15 @@ export function AppSidebar({ userEmail, supabaseConfigured }: AppSidebarProps) {
             <Link
               key={href}
               href={href}
+              prefetch
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors active:scale-[0.98]',
                 active
                   ? 'border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-primary)] shadow-xs'
                   : 'border border-transparent text-[var(--ink-secondary)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--ink-primary)]'
               )}
             >
-              <Icon className="size-4 shrink-0" />
-              <span className="truncate">{t(`nav.${key}`)}</span>
+              <SidebarNavItemContent icon={Icon} label={t(`nav.${key}`)} />
             </Link>
           );
         })}

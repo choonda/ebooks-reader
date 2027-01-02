@@ -6,7 +6,7 @@ import { MobileBottomNav } from '@/components/layout/MobileBottomNav';
 import { SetupBanner } from '@/components/layout/SetupBanner';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { getEnvReadiness } from '@/lib/env';
-import { createClient } from '@/lib/supabase/server';
+import { getServerUser } from '@/lib/supabase/server';
 
 export default async function DashboardLayout({
   children,
@@ -17,15 +17,8 @@ export default async function DashboardLayout({
   let userEmail: string | null = null;
 
   if (readiness.supabase) {
-    try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      userEmail = user?.email ?? null;
-    } catch {
-      userEmail = null;
-    }
+    const user = await getServerUser();
+    userEmail = user?.email ?? null;
   }
 
   return (

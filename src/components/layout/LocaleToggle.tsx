@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Languages } from 'lucide-react';
+import { Languages, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -41,7 +41,11 @@ export function LocaleToggle({ className }: { className?: string }) {
       aria-label={t('ariaLabel')}
       className={className}
     >
-      <Languages className="size-3.5 text-[var(--accent-primary)]" />
+      {isPending ? (
+        <Loader2 className="size-3.5 animate-spin text-[var(--accent-primary)]" />
+      ) : (
+        <Languages className="size-3.5 text-[var(--accent-primary)]" />
+      )}
       <span>{locale === 'zh' ? t('switchToEn') : t('switchToZh')}</span>
     </Button>
   );

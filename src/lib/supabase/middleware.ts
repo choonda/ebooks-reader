@@ -1,9 +1,12 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { buildErrorEnvelope } from '@/lib/api/errors';
-import { getSupabasePublicConfig } from '@/lib/env';
+import { getSupabasePublicConfig, isAllowlistConfigured } from '@/lib/env';
 import { DEFAULT_LOCALE, LOCALE_COOKIE, normalizeLocale } from '@/lib/i18n/config';
 import { isEmailAllowed } from '@/lib/security/allowlist';
+
+export const VERIFIED_USER_ID_HEADER = 'x-booki-user-id';
+export const VERIFIED_USER_EMAIL_HEADER = 'x-booki-user-email';
 
 const PROTECTED_PAGE_PREFIXES = [
   '/library',
@@ -14,6 +17,8 @@ const PROTECTED_PAGE_PREFIXES = [
   '/settings',
   '/read',
 ];
+
+const PUBLIC_FAST_PATHS = new Set(['/api/health', '/privacy']);
 
 function isProtectedPage(pathname: string): boolean {
   return PROTECTED_PAGE_PREFIXES.some(
@@ -33,15 +38,50 @@ function attachDefaultLocaleCookie(request: NextRequest, response: NextResponse)
   return response;
 }
 
+function buildForwardResponse(
+  requestHeaders: Headers,
+  refreshedCookies: Array<{ name: string; value: string; options: CookieOptions }>
+): NextResponse {
+  const res = NextResponse.next({
+    request: { headers: requestHeaders },
+  });
+  for (const { name, value, options } of refreshedCookies) {
+    res.cookies.set(name, value, options);
+  }
+  return res;
+}
+
 export async function updateSession(request: NextRequest): Promise<NextResponse> {
-  let response = NextResponse.next({ request });
   const pathname = request.nextUrl.pathname;
+
+  // Always strip internal auth headers from incoming client requests to prevent spoofing.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete(VERIFIED_USER_ID_HEADER);
+  requestHeaders.delete(VERIFIED_USER_EMAIL_HEADER);
+
+  if (PUBLIC_FAST_PATHS.has(pathname)) {
+    return attachDefaultLocaleCookie(
+      request,
+      NextResponse.next({ request: { headers: requestHeaders } })
+    );
+  }
 
   const config = getSupabasePublicConfig();
   if (!config) {
     // Allow unconfigured local setup mode so the Warm Editorial UI & SetupBanner render cleanly.
-    return attachDefaultLocaleCookie(request, response);
+    return attachDefaultLocaleCookie(
+      request,
+      NextResponse.next({ request: { headers: requestHeaders } })
+    );
   }
+
+  // Every /api/* handler already verifies auth via requireAuthenticatedContext().
+  // In public mode (no ALLOWED_EMAILS allowlist), skip the duplicate middleware auth round-trip.
+  if (pathname.startsWith('/api/') && !isAllowlistConfigured()) {
+    return NextResponse.next({ request: { headers: requestHeaders } });
+  }
+
+  let refreshedCookies: Array<{ name: string; value: string; options: CookieOptions }> = [];
 
   const supabase = createServerClient(config.url, config.anonKey, {
     cookies: {
@@ -52,10 +92,8 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
         cookiesToSet.forEach(({ name, value }) => {
           request.cookies.set(name, value);
         });
-        response = NextResponse.next({ request });
-        cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
-        });
+        refreshedCookies = cookiesToSet;
+        requestHeaders.set('cookie', request.cookies.toString());
       },
     },
   });
@@ -67,7 +105,7 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
   if (user && !isEmailAllowed(user.email)) {
     await supabase.auth.signOut();
 
-    if (pathname.startsWith('/api/') && pathname !== '/api/health') {
+    if (pathname.startsWith('/api/')) {
       return NextResponse.json(
         buildErrorEnvelope(
           'FORBIDDEN',
@@ -97,5 +135,13 @@ export async function updateSession(request: NextRequest): Promise<NextResponse>
     return attachDefaultLocaleCookie(request, NextResponse.redirect(libraryUrl));
   }
 
+  if (user) {
+    requestHeaders.set(VERIFIED_USER_ID_HEADER, user.id);
+    if (user.email) {
+      requestHeaders.set(VERIFIED_USER_EMAIL_HEADER, user.email);
+    }
+  }
+
+  const response = buildForwardResponse(requestHeaders, refreshedCookies);
   return attachDefaultLocaleCookie(request, response);
 }
